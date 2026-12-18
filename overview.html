@@ -8,8 +8,7 @@
     :root { --primary: #FF6B00; --light: #FFF8F3; --bg: #FFFBF7; --card: #FFFFFF; --text: #1F2937; --muted: #6B7280; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
-    
-    /* Header & Mascot */
+
     header { background: linear-gradient(135deg, var(--primary), #FF8533); color: white; padding: 20px 16px; border-radius: 0 0 24px 24px; box-shadow: 0 4px 12px rgba(255, 107, 0, 0.15); }
     .header-content { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
     .mascot-box { width: 56px; height: 56px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0; font-size: 32px; }
@@ -17,8 +16,7 @@
     .header-text p { font-size: 0.85rem; opacity: 0.9; margin-top: 2px; }
 
     .container { max-width: 680px; margin: 16px auto; padding: 0 16px; }
-    
-    /* Banner Welcome */
+
     .welcome-banner { background: var(--light); border: 1.5px solid #FFE2CC; border-radius: 16px; padding: 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 14px; }
     .banner-icon { font-size: 2.2rem; }
     .banner-info { flex: 1; }
@@ -26,14 +24,12 @@
     .banner-desc { font-size: 0.82rem; color: var(--text); margin-top: 2px; }
     .badge-live { display: inline-block; background: var(--primary); color: white; font-size: 0.72rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; margin-top: 4px; }
 
-    /* Summary Card */
     .sum-card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 10px rgba(255, 107, 0, 0.04); border: 1px solid #FFE2CC; text-align: center; }
     .sum-num { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin: 6px 0; }
     .sum-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
     .progress-outer { background: #E5E7EB; height: 10px; border-radius: 5px; overflow: hidden; margin: 10px 0; }
     .progress-inner { height: 100%; background: var(--primary); border-radius: 5px; }
 
-    /* Parking Area Cards */
     .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border-left: 6px solid var(--primary); transition: 0.2s; border-top: 1px solid #F1F3F5; border-right: 1px solid #F1F3F5; border-bottom: 1px solid #F1F3F5; }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .area-title { font-weight: 700; font-size: 0.95rem; }
@@ -81,8 +77,7 @@
 
   <script>
     const data = [
-      { id: 'eng-ee', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ลานจอดข้างตึกไฟฟ้า EE', total: 30, used: 24 },
-      { id: 'eng-en', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลักตึกวิศวะ EN', total: 40, used: 32 },
+      { id: 'eng', faculty: 'วิศวกรรมศาสตร์', zone: 'รวมตึก EE และตึก EN', total: 70, used: 56 },
       { id: 'sci', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 72 },
       { id: 'hum', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
       { id: 'edu', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 },
