@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThinkwiseNU - ส่ง Feedback</title>
+  <style>
+    :root { --primary: #FF6B00; --bg: #F8F9FA; --card: #FFFFFF; --text: #1F2937; --green: #10B981; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", sans-serif; }
+    body { background: var(--bg); color: var(--text); }
+    header { background: var(--primary); color: white; padding: 18px 16px; text-align: center; }
+    header h1 { font-size: 1.3rem; }
+    .container { max-width: 680px; margin: 16px auto; padding: 0 16px; }
+    .card { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+    select, textarea { width: 100%; padding: 10px; border: 1px solid #D1D5DB; border-radius: 8px; margin-bottom: 14px; font-size: 0.95rem; }
+    button { width: 100%; background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    #ok { display: none; color: var(--green); font-weight: 600; text-align: center; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header><h1>6. ส่ง Feedback / ข้อเสนอแนะ</h1></header>
+  <div class="container">
+    <div class="card">
+      <form onsubmit="event.preventDefault(); document.getElementById('msg').value=''; document.getElementById('ok').style.display='block';">
+        <label>หัวข้อ</label>
+        <select>
+          <option>เสนอแนะฟีเจอร์ใหม่</option>
+          <option>แจ้งข้อมูลที่จอดรถไม่ตรง</option>
+          <option>แจ้งปัญหาการใช้งาน</option>
+        </select>
+        <label>รายละเอียด</label>
+        <textarea id="msg" rows="4" placeholder="พิมพ์ข้อเสนอแนะของคุณที่นี่..." required></textarea>
+        <button type="submit">ส่งข้อเสนอแนะ</button>
+      </form>
+      <p id="ok">ขอบคุณสำหรับ Feedback ครับ! เราได้รับข้อความเรียบร้อยแล้ว</p>
+    </div>
+  </div>
+</body>
+</html>
