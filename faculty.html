@@ -14,6 +14,7 @@
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .btn { background: white; border: 1.5px solid #D1D5DB; padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
     .btn.active { background: var(--light); border-color: var(--primary); color: var(--primary); }
+
     .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 5px solid var(--primary); }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
     .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; color: white; white-space: nowrap; }
@@ -21,14 +22,12 @@
     .bar-fill { height: 100%; border-radius: 4px; }
     .footer { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
 
-    /* ส่วนแนะนำที่จอดใกล้เคียง */
-    .nearby-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #E5E7EB; }
-    .nearby-title { font-size: 0.82rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
-    .nearby-list { display: grid; gap: 6px; }
-    .nearby-item { display: flex; justify-content: space-between; align-items: center; background: #F9FAFB; padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; }
-    .nearby-item:hover { background: var(--light); }
-    .nearby-right { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    /* กล่องข้อความแยกสำหรับแนะนำพื้นที่จอดใกล้เคียง */
+    .nearby-section { background: var(--card); border-radius: 12px; padding: 16px; margin-top: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1.5px solid #FED7AA; }
+    .nearby-heading { font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+    .nearby-card { background: #F9FAFB; border-radius: 10px; padding: 12px; margin-bottom: 10px; border-left: 4px solid var(--primary); cursor: pointer; }
+    .nearby-card:last-child { margin-bottom: 0; }
+    .nearby-card:hover { background: var(--light); }
   </style>
 </head>
 <body>
@@ -43,49 +42,15 @@
       <button class="btn" onclick="show('ptj', this)">ตึกปราบไตรจักร</button>
     </div>
     <div id="list"></div>
+    <div id="nearby-box"></div>
   </div>
   <script>
     const data = [
-      {
-        id: 'eng',
-        faculty: 'วิศวกรรมศาสตร์',
-        zone: 'ตึก EE',
-        total: 50,
-        used: 38,
-        nearby: ['sci', 'ptj', 'edu']
-      },
-      {
-        id: 'sci',
-        faculty: 'วิทยาศาสตร์',
-        zone: 'ตึก SC',
-        total: 80,
-        used: 72,
-        nearby: ['ptj', 'eng', 'hum']
-      },
-      {
-        id: 'hum',
-        faculty: 'มนุษยศาสตร์',
-        zone: 'ข้างตึกมนุษย์',
-        total: 40,
-        used: 12,
-        nearby: ['edu', 'ptj', 'sci']
-      },
-      {
-        id: 'edu',
-        faculty: 'ศึกษาศาสตร์',
-        zone: 'หน้าคณะศึกษาฯ',
-        total: 60,
-        used: 38,
-        nearby: ['hum', 'ptj', 'eng']
-      },
-      {
-        id: 'ptj',
-        faculty: 'ตึกปราบไตรจักร',
-        zone: 'ลานจอดอาคารปราบไตรจักร',
-        total: 70,
-        used: 45,
-        nearby: ['sci', 'eng', 'hum']
-      }
+      { id: 'eng', faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 38, nearby: ['sci', 'ptj', 'edu'] },
+      { id: 'sci', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 72, nearby: ['ptj', 'eng', 'hum'] },
+      { id: 'hum', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12, nearby: ['edu', 'ptj', 'sci'] },
+      { id: 'edu', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38, nearby: ['hum', 'ptj', 'eng'] },
+      { id: 'ptj', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 45, nearby: ['sci', 'eng', 'hum'] }
     ];
 
     function getStatus(free, total) {
@@ -107,22 +72,11 @@
         el.classList.add('active');
       }
       const list = id === 'all' ? data : data.filter(i => i.id === id);
+
       document.getElementById('list').innerHTML = list.map(i => {
         const free = i.total - i.used;
         const pct = Math.round(i.used / i.total * 100);
         const st = getStatus(free, i.total);
-
-        const nearbyHTML = i.nearby.map(nId => {
-          const n = data.find(x => x.id === nId);
-          if (!n) return '';
-          const nFree = n.total - n.used;
-          const nSt = getStatus(nFree, n.total);
-          return `<div class="nearby-item" onclick="selectById('${n.id}')">
-            <span>${n.faculty} (${n.zone})</span>
-            <span class="nearby-right"><i class="dot" style="background:${nSt[1]}"></i>ว่าง ${nFree} คัน</span>
-          </div>`;
-        }).join('');
-
         return `<div class="card" style="border-left-color:${st[1]}">
           <div class="card-header">
             <strong>${i.faculty} (${i.zone})</strong>
@@ -133,12 +87,39 @@
             <span>ว่าง <strong>${free}</strong> คัน</span>
             <span>${i.used}/${i.total} (${pct}%)</span>
           </div>
-          <div class="nearby-box">
-            <div class="nearby-title">เผื่อเต็ม — แนะนำพื้นที่จอดใกล้เคียง (กดเพื่อดู)</div>
-            <div class="nearby-list">${nearbyHTML}</div>
+        </div>`;
+      }).join('');
+
+      const nearbyEl = document.getElementById('nearby-box');
+      if (id === 'all') {
+        nearbyEl.innerHTML = '';
+        return;
+      }
+
+      const selected = list[0];
+      const nearbyCards = selected.nearby.map(nId => {
+        const n = data.find(x => x.id === nId);
+        if (!n) return '';
+        const nFree = n.total - n.used;
+        const nPct = Math.round(n.used / n.total * 100);
+        const nSt = getStatus(nFree, n.total);
+        return `<div class="nearby-card" style="border-left-color:${nSt[1]}" onclick="selectById('${n.id}')">
+          <div class="card-header">
+            <strong>${n.faculty} (${n.zone})</strong>
+            <span class="badge" style="background:${nSt[1]}">${nSt[0]}</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${nPct}%;background:${nSt[1]}"></div></div>
+          <div class="footer">
+            <span>ว่าง <strong>${nFree}</strong> คัน</span>
+            <span>ความหนาแน่น ${nPct}% (${n.used}/${n.total})</span>
           </div>
         </div>`;
       }).join('');
+
+      nearbyEl.innerHTML = `<div class="nearby-section">
+        <div class="nearby-heading">เผื่อเต็ม — แนะนำพื้นที่จอดใกล้เคียง (กดเพื่อดู)</div>
+        ${nearbyCards}
+      </div>`;
     }
 
     const p = new URLSearchParams(window.location.search).get('faculty');
