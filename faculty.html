@@ -37,6 +37,7 @@
     .nearby-card { background: #FFFBF8; border-radius: 10px; padding: 12px; margin-bottom: 10px; border-left: 4px solid var(--primary); cursor: pointer; border-top: 1px solid #FFEBE0; border-right: 1px solid #FFEBE0; border-bottom: 1px solid #FFEBE0; }
     .nearby-card:last-child { margin-bottom: 0; }
     .nearby-card:hover { background: var(--light); }
+    .dist-tag { display: inline-block; background: #FFF3EB; color: var(--primary); border: 1px solid #FED7AA; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
   </style>
 </head>
 <body>
@@ -45,7 +46,7 @@
       <div class="mascot-box">🐘</div>
       <div class="header-text">
         <h1>2. ค้นหาที่จอดรถตามคณะ</h1>
-        <p>เรียงลำดับจากว่างมากไปว่างน้อย พร้อมที่จอดใกล้เคียง</p>
+        <p>เรียงลำดับจากว่างมากไปน้อย · ที่จอดใกล้เคียงเรียงจากใกล้ไปไกล</p>
       </div>
     </div>
   </header>
@@ -69,7 +70,11 @@
           { name: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ลานจอดข้างตึกไฟฟ้า EE', total: 30, used: 24 },
           { name: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลักตึกวิศวะ EN', total: 40, used: 32 }
         ],
-        nearby: ['sci', 'ptj', 'lib']
+        nearby: [
+          { id: 'sci', dist: 'ใกล้สุด' },
+          { id: 'ptj', dist: 'ถัดไป' },
+          { id: 'lib', dist: 'ไกลหน่อย' }
+        ]
       },
       {
         id: 'sci',
@@ -78,7 +83,11 @@
         zone: 'ตึก SC1-SC2',
         total: 80,
         used: 72,
-        nearby: ['ptj', 'eng', 'lib']
+        nearby: [
+          { id: 'ptj', dist: 'ใกล้สุด' },
+          { id: 'eng', dist: 'ถัดไป' },
+          { id: 'lib', dist: 'ไกลหน่อย' }
+        ]
       },
       {
         id: 'hum',
@@ -87,7 +96,11 @@
         zone: 'ข้างตึกมนุษย์',
         total: 40,
         used: 12,
-        nearby: ['lib', 'edu', 'ptj']
+        nearby: [
+          { id: 'lib', dist: 'ใกล้สุด' },
+          { id: 'edu', dist: 'ถัดไป' },
+          { id: 'ptj', dist: 'ไกลหน่อย' }
+        ]
       },
       {
         id: 'edu',
@@ -96,7 +109,11 @@
         zone: 'หน้าคณะศึกษาฯ',
         total: 60,
         used: 38,
-        nearby: ['hum', 'lib', 'eng']
+        nearby: [
+          { id: 'hum', dist: 'ใกล้สุด' },
+          { id: 'lib', dist: 'ถัดไป' },
+          { id: 'eng', dist: 'ไกลหน่อย' }
+        ]
       },
       {
         id: 'ptj',
@@ -105,7 +122,11 @@
         zone: 'ลานจอดอาคารปราบไตรจักร',
         total: 70,
         used: 45,
-        nearby: ['sci', 'eng', 'lib']
+        nearby: [
+          { id: 'sci', dist: 'ใกล้สุด' },
+          { id: 'eng', dist: 'ถัดไป' },
+          { id: 'lib', dist: 'ไกลหน่อย' }
+        ]
       },
       {
         id: 'lib',
@@ -114,7 +135,11 @@
         zone: 'หน้า-ข้างหอสมุดกลาง',
         total: 60,
         used: 22,
-        nearby: ['hum', 'ptj', 'edu']
+        nearby: [
+          { id: 'hum', dist: 'ใกล้สุด' },
+          { id: 'ptj', dist: 'ถัดไป' },
+          { id: 'edu', dist: 'ไกลหน่อย' }
+        ]
       }
     ];
 
@@ -195,19 +220,17 @@
       }
       listEl.innerHTML = html;
 
-      const sortedNearby = selected.nearby
-        .map(nId => data.find(x => x.id === nId))
-        .filter(Boolean)
-        .sort(sortByFreeDesc);
-
-      const nearbyCards = sortedNearby.map(n => {
+      // คงลำดับใกล้ → ไกล ตามที่กำหนดใน nearby
+      const nearbyCards = selected.nearby.map(item => {
+        const n = data.find(x => x.id === item.id);
+        if (!n) return '';
         const nFree = n.total - n.used;
         const nPct = Math.round((n.used / n.total) * 100);
         const nSt = getStatus(nFree, n.total);
         return `<div class="nearby-card" style="border-left-color:${nSt[1]}" onclick="selectById('${n.id}')">
           <div class="card-header">
             <div>
-              <div class="area-title">${n.faculty}</div>
+              <div class="area-title">${n.faculty}<span class="dist-tag">${item.dist}</span></div>
               <div class="area-zone">${n.zone}</div>
             </div>
             <span class="badge" style="background:${nSt[1]}">${nSt[0]}</span>
@@ -221,7 +244,7 @@
       }).join('');
 
       nearbyEl.innerHTML = `<div class="nearby-section">
-        <div class="nearby-heading">🛵 เผื่อเต็ม — แนะนำพื้นที่จอดใกล้เคียง (ว่างมาก → น้อย)</div>
+        <div class="nearby-heading">🛵 เผื่อเต็ม — แนะนำพื้นที่จอดใกล้เคียง (ใกล้ → ไกล)</div>
         ${nearbyCards}
       </div>`;
     }
