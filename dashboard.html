@@ -127,7 +127,7 @@
       <div class="kpi" style="border-top-color:#3B82F6">
         <div class="kpi-label">ช่องจอดทั้งหมด</div>
         <div class="kpi-val" id="k-total">0</div>
-        <div class="kpi-sub">5 ลานจอดหลัก</div>
+        <div class="kpi-sub">7 ลานจอดหลัก (รวมหอสมุด)</div>
       </div>
       <div class="kpi" style="border-top-color:#EF4444">
         <div class="kpi-label">ใช้งานเฉลี่ย</div>
@@ -150,13 +150,13 @@
     <div class="charts-grid">
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">กราฟแนวโน้มย้อนหลัง 3 เดือน (%)</div>
+          <div class="panel-title">กราฟแนวโน้มความหนาแน่นรวม 3 เดือน (%)</div>
         </div>
         <div class="chart-box" id="lineChart"></div>
       </div>
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title" id="barTitle">กราฟความหนาแน่นรายคณะ / อาคาร</div>
+          <div class="panel-title" id="barTitle">กราฟความหนาแน่นรายจุดจอด</div>
         </div>
         <div class="chart-box" id="barChart"></div>
       </div>
@@ -183,7 +183,7 @@
         <tbody id="tbody"></tbody>
       </table>
       <p class="note">
-        * หมายเหตุ: กราฟและตัวเลขย้อนหลัง 3 เดือนเป็นข้อมูลจำลองบน Static Web หากต้องการเก็บสถิติจริงอัตโนมัติทุกเดือน สามารถเชื่อม Google Sheets + Apps Script เพิ่มเติมได้ครับ
+        * หมายเหตุ: ข้อมูลเดือนตุลาคมและพฤศจิกายน 2569 เป็นข้อมูลจำลองย้อนหลังเพื่อแสดงผลภาพรวม
       </p>
     </div>
 
@@ -205,38 +205,36 @@
 
   <script>
     const monthOrder = ['2026-10', '2026-11', '2026-12'];
-    const monthLabels = {
-      '2026-12': 'ธ.ค. 69',
-      '2026-11': 'พ.ย. 69',
-      '2026-10': 'ต.ค. 69'
-    };
-    const monthFullLabels = {
-      '2026-12': 'ธันวาคม 2569',
-      '2026-11': 'พฤศจิกายน 2569',
-      '2026-10': 'ตุลาคม 2569'
-    };
+    const monthLabels = { '2026-12': 'ธ.ค. 69', '2026-11': 'พ.ย. 69', '2026-10': 'ต.ค. 69' };
+    const monthFullLabels = { '2026-12': 'ธันวาคม 2569', '2026-11': 'พฤศจิกายน 2569', '2026-10': 'ตุลาคม 2569' };
 
     const initialHistory = {
       '2026-12': [
-        { id: 'eng', short: 'วิศวะ', faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 38 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 72 },
+        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 24 },
+        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 32 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 72 },
         { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
         { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 },
-        { id: 'ptj', short: 'ปราบไตรจักร', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 45 }
+        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 45 },
+        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 22 }
       ],
       '2026-11': [
-        { id: 'eng', short: 'วิศวะ', faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 42 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 68 },
-        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 24 },
-        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 45 },
-        { id: 'ptj', short: 'ปราบไตรจักร', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 56 }
+        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 25 },
+        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 35 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 68 },
+        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 22 },
+        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 44 },
+        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 55 },
+        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 31 }
       ],
       '2026-10': [
-        { id: 'eng', short: 'วิศวะ', faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 31 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 54 },
-        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 18 },
-        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 29 },
-        { id: 'ptj', short: 'ปราบไตรจักร', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 34 }
+        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 18 },
+        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 26 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 55 },
+        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 15 },
+        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 30 },
+        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 38 },
+        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 19 }
       ]
     };
 
@@ -313,8 +311,8 @@
         const active = p.m === currentMonth;
         return `<g style="cursor:pointer" onclick="changeMonth('${p.m}')">
           <circle cx="${p.x}" cy="${p.y}" r="${active ? 7 : 5}" fill="${active ? '#FF6B00' : '#1F2937'}" stroke="#FFFFFF" stroke-width="2"/>
-          <text x="${p.x}" y="${p.y - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="${active ? '#FF6B00' : '#1F2937'}">${p.pct}%</text>
-          <text x="${p.x}" y="${h - 12}" text-anchor="middle" font-size="12" font-weight="${active ? '700' : '500'}" fill="${active ? '#FF6B00' : '#374151'}">${monthLabels[p.m]}</text>
+          <text x="${p.x}" y="${p.y - 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${active ? '#FF6B00' : '#1F2937'}">${p.pct}%</text>
+          <text x="${p.x}" y="${h - 12}" text-anchor="middle" font-size="11" font-weight="${active ? '700' : '500'}" fill="${active ? '#FF6B00' : '#374151'}">${monthLabels[p.m]}</text>
         </g>`;
       }).join('');
 
@@ -327,11 +325,11 @@
     }
 
     function renderBarChart(data) {
-      const w = 440, h = 230, padL = 16, padR = 16, padT = 24, padB = 42;
+      const w = 440, h = 230, padL = 20, padR = 20, padT = 24, padB = 42;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
       const slotW = plotW / data.length;
-      const barW = Math.min(48, slotW * 0.62);
+      const barW = Math.min(32, slotW * 0.65);
 
       const bars = data.map((i, idx) => {
         const free = i.total - i.used;
@@ -341,9 +339,9 @@
         const x = padL + idx * slotW + (slotW - barW) / 2;
         const y = padT + (plotH - barH);
         return `
-          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${st[1]}"/>
-          <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#1F2937">${pct}%</text>
-          <text x="${x + barW / 2}" y="${h - 14}" text-anchor="middle" font-size="11" fill="#374151">${i.short}</text>
+          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="5" fill="${st[1]}"/>
+          <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#1F2937">${pct}%</text>
+          <text x="${x + barW / 2}" y="${h - 14}" text-anchor="middle" font-size="9" font-weight="600" fill="#374151">${i.short}</text>
         `;
       }).join('');
 
@@ -367,7 +365,7 @@
       document.getElementById('k-free').textContent = free;
       document.getElementById('k-pct').textContent = pct + '%';
       document.getElementById('k-status').innerHTML = `<span style="color:${avgSt[1]};font-weight:700">${avgSt[0]}</span>`;
-      document.getElementById('barTitle').textContent = `กราฟความหนาแน่นรายคณะ / อาคาร — ${monthFullLabels[currentMonth]}`;
+      document.getElementById('barTitle').textContent = `กราฟความหนาแน่นรายจุดจอด — ${monthFullLabels[currentMonth]}`;
       document.getElementById('tableTitle').textContent = `สถานะลานจอดรถแยกตามคณะ / อาคาร — ${monthFullLabels[currentMonth]}`;
       document.getElementById('updated-at').textContent = 'แสดงผลเมื่อ: ' + new Date().toLocaleTimeString('th-TH');
 
