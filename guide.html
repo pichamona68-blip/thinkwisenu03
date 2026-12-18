@@ -3,28 +3,195 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ThinkwiseNU - วิธีใช้งาน</title>
+  <title>ThinkwiseNU - คู่มือการใช้งาน</title>
   <style>
-    :root { --primary: #FF6B00; --bg: #F8F9FA; --card: #FFFFFF; --text: #1F2937; }
+    :root { --primary: #FF6B00; --light: #FFF8F3; --bg: #FFFBF7; --card: #FFFFFF; --text: #1F2937; --muted: #6B7280; --border: #FFE2CC; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", sans-serif; }
-    body { background: var(--bg); color: var(--text); }
-    header { background: var(--primary); color: white; padding: 18px 16px; text-align: center; }
-    header h1 { font-size: 1.3rem; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    header { background: linear-gradient(135deg, var(--primary), #FF8533); color: white; padding: 20px 16px; border-radius: 0 0 24px 24px; box-shadow: 0 4px 12px rgba(255, 107, 0, 0.15); }
+    .header-content { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+    .mascot-box { width: 56px; height: 56px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0; font-size: 32px; }
+    .header-text h1 { font-size: 1.4rem; font-weight: 800; }
+    .header-text p { font-size: 0.85rem; opacity: 0.9; margin-top: 2px; }
+
     .container { max-width: 680px; margin: 16px auto; padding: 0 16px; }
-    .card { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-    .step { display: flex; gap: 12px; margin-bottom: 16px; align-items: flex-start; line-height: 1.5; }
-    .num { background: var(--primary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+
+    /* กล่องทักทายพี่ช้าง */
+    .speech-card { background: var(--light); border: 1.5px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .speech-icon { font-size: 2.2rem; line-height: 1; }
+    .speech-text h2 { font-size: 0.98rem; color: var(--primary); margin-bottom: 4px; }
+    .speech-text p { font-size: 0.84rem; color: var(--text); line-height: 1.5; }
+
+    /* หัวข้อ */
+    .section-title { font-size: 1rem; font-weight: 800; color: var(--text); margin: 18px 0 10px; display: flex; align-items: center; gap: 6px; }
+
+    /* การ์ดขั้นตอน */
+    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border: 1px solid #F1F3F5; }
+    .step { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed #F1F3F5; }
+    .step:last-child { border-bottom: none; padding-bottom: 0; }
+    .step:first-child { padding-top: 0; }
+    .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .step-body strong { display: block; font-size: 0.92rem; margin-bottom: 2px; }
+    .step-body p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+    /* ความหมายสี */
+    .color-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; background: #FFFBF8; margin-bottom: 8px; border: 1px solid #FFEBE0; }
+    .color-row:last-child { margin-bottom: 0; }
+    .dot-badge { padding: 5px 12px; border-radius: 14px; color: white; font-size: 0.78rem; font-weight: 700; min-width: 78px; text-align: center; }
+    .color-desc { font-size: 0.82rem; color: var(--text); line-height: 1.4; }
+    .color-desc small { display: block; color: var(--muted); font-size: 0.76rem; }
+
+    /* เมนูใน LINE OA */
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 480px) { .menu-grid { grid-template-columns: 1fr; } }
+    .menu-item { background: #FFFBF8; border: 1px solid #FFE2CC; border-radius: 12px; padding: 12px; text-decoration: none; color: var(--text); display: block; transition: 0.15s; }
+    .menu-item:hover { background: var(--light); border-color: var(--primary); }
+    .menu-item strong { display: block; font-size: 0.88rem; color: var(--primary); margin-bottom: 2px; }
+    .menu-item span { font-size: 0.78rem; color: var(--muted); line-height: 1.4; display: block; }
+
+    /* คำถามที่พบบ่อย */
+    details { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; border: 1px solid #F1F3F5; box-shadow: 0 1px 4px rgba(0,0,0,0.02); }
+    summary { font-weight: 700; font-size: 0.88rem; cursor: pointer; color: var(--text); }
+    details p { font-size: 0.82rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+    /* ทริคน่ารัก */
+    .tip-box { background: linear-gradient(135deg, #FFF3EB, #FFF9F5); border: 1.5px dashed var(--primary); border-radius: 16px; padding: 14px 16px; margin-top: 16px; font-size: 0.84rem; line-height: 1.6; }
+    .tip-box strong { color: var(--primary); }
+
+    .btn-back { display: block; text-align: center; background: var(--primary); color: white; text-decoration: none; padding: 12px; border-radius: 14px; font-weight: 700; margin-top: 18px; box-shadow: 0 4px 10px rgba(255, 107, 0, 0.2); }
   </style>
 </head>
 <body>
-  <header><h1>วิธีใช้งาน ThinkwiseNU</h1></header>
-  <div class="container">
-    <div class="card">
-      <div class="step"><div class="num">1</div><div><strong>ดูที่จอดรถโดยรวม:</strong> กดเมนูที่ 1 เพื่อดูยอดรวมช่องจอดว่างทั้งหมดใน มน.</div></div>
-      <div class="step"><div class="num">2</div><div><strong>ค้นหาตามคณะ:</strong> กดเมนูที่ 2 แล้วเลือกคณะที่ต้องการเพื่อดูเฉพาะคณะนั้น</div></div>
-      <div class="step"><div class="num">3</div><div><strong>ดูแผนที่ความหนาแน่น:</strong> กดเมนูที่ 3 สีเขียว=ว่างมาก, ส้ม=ปานกลาง, แดง=หนาแน่น</div></div>
-      <div class="step"><div class="num">4</div><div><strong>ติดต่อ Admin / Feedback:</strong> กดเมนูที่ 5 หรือ 6 หากพบข้อมูลคลาดเคลื่อนหรือมีข้อเสนอแนะ</div></div>
+  <header>
+    <div class="header-content">
+      <div class="mascot-box">🐘</div>
+      <div class="header-text">
+        <h1>4. วิธีใช้งาน ThinkwiseNU</h1>
+        <p>คู่มือเช็กที่จอดรถมอเตอร์ไซค์ฉบับพกพาของชาว มน.</p>
+      </div>
     </div>
+  </header>
+
+  <div class="container">
+    <!-- กล่องพี่ช้างทักทาย -->
+    <div class="speech-card">
+      <div class="speech-icon">🛵</div>
+      <div class="speech-text">
+        <h2>สวัสดีฮะ! พี่ช้าง ThinkwiseNU เอง</h2>
+        <p>เบื่อไหมขี่รถวนหาที่จอดไม่เจอ? แค่กดดูจากเมนูด้านล่างก่อนออกจากหอ พี่ช้างจะช่วยบอกเองว่าคณะไหนว่างหรือหนาแน่น จะได้ไปจอดสบายๆ ทันเข้าเรียนนะฮะ 🧡</p>
+      </div>
+    </div>
+
+    <!-- ความหมายสีสถานะ -->
+    <div class="section-title">🚦 สีสถานะบอกอะไรบ้าง?</div>
+    <div class="card">
+      <div class="color-row">
+        <span class="dot-badge" style="background:#10B981">ว่างมาก</span>
+        <div class="color-desc">
+          มีที่จอดว่างมากกว่า <strong>40%</strong> ของลาน
+          <small>ขี่เข้ามาจอดได้เลย สบายมากฮะ!</small>
+        </div>
+      </div>
+      <div class="color-row">
+        <span class="dot-badge" style="background:#F59E0B">ปานกลาง</span>
+        <div class="color-desc">
+          มีที่จอดว่างประมาณ <strong>15% – 40%</strong>
+          <small>ยังพอหาที่เสียบได้ แต่ถ้ามาสายอาจจะเต็มไวนะ</small>
+        </div>
+      </div>
+      <div class="color-row">
+        <span class="dot-badge" style="background:#EF4444">หนาแน่น</span>
+        <div class="color-desc">
+          มีที่จอดว่างน้อยกว่า <strong>15%</strong>
+          <small>ใกล้เต็มแล้ว! แนะนำดูกล่อง "พื้นที่จอดใกล้เคียง" เผื่อไว้เลย</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- วิธีใช้งาน 4 ขั้นตอน -->
+    <div class="section-title">✨ วิธีใช้งานง่ายๆ ใน 4 ขั้นตอน</div>
+    <div class="card">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <strong>เช็กภาพรวมก่อนออกเดินทาง</strong>
+          <p>กดเมนู <b>"ดูที่จอดรถว่างทั้งหมด"</b> เพื่อดูจำนวนที่ว่างรวมทั้ง มน. และเปรียบเทียบแต่ละคณะแบบรวดเร็ว</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <strong>เลือกคณะหรือตึกที่จะไป</strong>
+          <p>กดเมนู <b>"ค้นหาที่จอดตามคณะ"</b> แล้วแตะปุ่มคณะที่ต้องการ เช่น วิศวกรรมศาสตร์ (จะแยกตึก EE และ EN ให้ดูชัดๆ)</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <strong>เผื่อเต็มก็ไม่ต้องห่วง</strong>
+          <p>เลื่อนลงด้านล่างของหน้าคณะนั้นๆ จะมีกล่อง <b>"แนะนำพื้นที่จอดใกล้เคียง"</b> กดแตะเพื่อสลับไปดูจุดสำรองได้ทันที</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <strong>ดูสีรวมทั้ง มน. แบบเร็วๆ</strong>
+          <p>กดเมนู <b>"แสดงแผนที่ความหนาแน่น"</b> เห็นโซนเขียว-เหลือง-แดงครบทั้ง 7 จุดจอดในหน้าเดียว</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- รวมเมนูทั้ง 6 อัน -->
+    <div class="section-title">📱 รู้จักทั้ง 6 เมนูใน LINE OA</div>
+    <div class="menu-grid">
+      <a class="menu-item" href="/overview.html">
+        <strong>1. ดูที่จอดรถว่างทั้งหมด</strong>
+        <span>รวมยอดว่างทั้ง มน. และสถานะทุกคณะ (วิศวะรวม EE+EN)</span>
+      </a>
+      <a class="menu-item" href="/faculty.html">
+        <strong>2. ค้นหาที่จอดตามคณะ</strong>
+        <span>แยกดูรายคณะ ตึก EE/EN พร้อมจุดจอดใกล้เคียง</span>
+      </a>
+      <a class="menu-item" href="/map.html">
+        <strong>3. แสดงแผนที่ความหนาแน่น</strong>
+        <span>ผังสีเขียว-เหลือง-แดง อ่านไวสุดๆ</span>
+      </a>
+      <a class="menu-item" href="/guide.html">
+        <strong>4. วิธีใช้</strong>
+        <span>คู่มือการใช้งานและทริคน่ารักๆ หน้านี้เลย</span>
+      </a>
+      <a class="menu-item" href="/admin.html">
+        <strong>5. ติดต่อ admin</strong>
+        <span>ช่องทางติดต่อทีมงานเมื่อเจอปัญหา</span>
+      </a>
+      <a class="menu-item" href="/feedback.html">
+        <strong>6. feedback</strong>
+        <span>ส่งคำติชม เสนอแนะ หรือแจ้งข้อมูลไม่ตรง</span>
+      </a>
+    </div>
+
+    <!-- คำถามที่พบบ่อย -->
+    <div class="section-title">💬 คำถามที่พบบ่อย (FAQ)</div>
+    <details>
+      <summary>ถ้าข้อมูลที่จอดรถไม่ตรงกับหน้างานทำยังไงดี?</summary>
+      <p>กดที่เมนู <b>feedback</b> แล้วแจ้งชื่อคณะ/ตึกได้เลยครับ ทีมงานจะนำไปปรับปรุงและอัปเดตให้แม่นยำขึ้นเรื่อยๆ ขอบคุณที่ช่วยกันนะฮะ!</p>
+    </details>
+    <details>
+      <summary>ทำไมหน้าแรกมีวิศวะอันเดียว แต่หน้าค้นหาคณะมี EE กับ EN?</summary>
+      <p>เพื่อให้หน้าภาพรวมอ่านง่ายไม่ยาวเกินไป จึงรวมยอดคณะวิศวะไว้ในการ์ดเดียวครับ ส่วนหน้าค้นหาตามคณะจะแยกย่อยตึก EE และ EN เพื่อให้เลือกจอดได้ตรงจุดมากขึ้น</p>
+    </details>
+    <details>
+      <summary>มีจุดจอดไหนใน มน. บ้างตอนนี้?</summary>
+      <p>ตอนนี้ครอบคลุมวิศวกรรมศาสตร์ (ตึก EE & EN), วิทยาศาสตร์, มนุษยศาสตร์, ศึกษาศาสตร์, ตึกปราบไตรจักร และสำนักหอสมุด (ห้องสมุด มน.) ครับ</p>
+    </details>
+
+    <!-- ทริคจากพี่ช้าง -->
+    <div class="tip-box">
+      <strong>💡 ทริคจากพี่ช้าง:</strong> อย่าลืมสวมหมวกกันน็อคทุกครั้ง ล็อคคอรถให้เรียบร้อย และจอดในช่องที่กำหนดเพื่อไม่ให้ขวางทางเข้า-ออกของเพื่อนๆ ด้วยนะฮะ ขับขี่ปลอดภัยกันทุกคน! 🛵🧡
+    </div>
+
+    <a class="btn-back" href="/overview.html">กลับไปหน้าภาพรวมที่จอดรถ</a>
   </div>
 </body>
 </html>
