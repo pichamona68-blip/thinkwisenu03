@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThinkwiseNU - ค้นหาตามคณะ</title>
+  <style>
+    :root { --primary: #FF6B00; --light: #FFF3EB; --bg: #F8F9FA; --card: #FFFFFF; --text: #1F2937; --muted: #6B7280; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 30px; }
+    header { background: var(--primary); color: white; padding: 18px 16px; text-align: center; }
+    header h1 { font-size: 1.3rem; }
+    .container { max-width: 680px; margin: 16px auto; padding: 0 16px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .btn { background: white; border: 1.5px solid #D1D5DB; padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn.active { background: var(--light); border-color: var(--primary); color: var(--primary); }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 5px solid var(--primary); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; color: white; }
+    .bar-bg { background: #E5E7EB; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+    .footer { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header><h1>2. ค้นหาที่จอดรถตามคณะ</h1></header>
+  <div class="container">
+    <div class="filters">
+      <button class="btn active" onclick="show('all', this)">ทั้งหมด</button>
+      <button class="btn" onclick="show('eng', this)">วิศวกรรมศาสตร์</button>
+      <button class="btn" onclick="show('sci', this)">วิทยาศาสตร์</button>
+      <button class="btn" onclick="show('hum', this)">มนุษยศาสตร์</button>
+      <button class="btn" onclick="show('edu', this)">ศึกษาศาสตร์</button>
+    </div>
+    <div id="list"></div>
+  </div>
+  <script>
+    const data = [
+      { id: 'eng', faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 38 },
+      { id: 'sci', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 72 },
+      { id: 'hum', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
+      { id: 'edu', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 }
+    ];
+    function show(id, el) {
+      if (el) { document.querySelectorAll('.btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+      const list = id === 'all' ? data : data.filter(i => i.id === id);
+      document.getElementById('list').innerHTML = list.map(i => {
+        const free = i.total - i.used, pct = Math.round(i.used / i.total * 100), r = free / i.total;
+        const st = r > 0.4 ? ['ว่างมาก', '#10B981'] : r >= 0.15 ? ['ปานกลาง', '#F59E0B'] : ['หนาแน่น', '#EF4444'];
+        return `<div class="card" style="border-left-color:${st[1]}">
+          <div class="card-header"><strong>${i.faculty} (${i.zone})</strong><span class="badge" style="background:${st[1]}">${st[0]}</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${st[1]}"></div></div>
+          <div class="footer"><span>ว่าง <strong>${free}</strong> คัน</span><span>${i.used}/${i.total} (${pct}%)</span></div>
+        </div>`;
+      }).join('');
+    }
+    const p = new URLSearchParams(window.location.search).get('faculty');
+    if (p) {
+      const btn = [...document.querySelectorAll('.btn')].find(b => b.getAttribute('onclick').includes(`'${p}'`));
+      show(p, btn);
+    } else { show('all'); }
+  </script>
+</body>
+</html>
