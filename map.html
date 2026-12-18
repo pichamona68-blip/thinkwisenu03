@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThinkwiseNU - แผนที่ความหนาแน่น</title>
+  <style>
+    :root { --primary: #FF6B00; --bg: #F8F9FA; --card: #FFFFFF; --text: #1F2937; --muted: #6B7280; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", sans-serif; }
+    body { background: var(--bg); color: var(--text); }
+    header { background: var(--primary); color: white; padding: 18px 16px; text-align: center; }
+    header h1 { font-size: 1.3rem; }
+    .container { max-width: 680px; margin: 16px auto; padding: 0 16px; }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .zone { border-radius: 12px; padding: 24px 12px; text-align: center; color: white; font-weight: 700; }
+    .zone small { display: block; font-weight: 400; margin-top: 6px; font-size: 0.85rem; }
+    .legend { display: flex; justify-content: center; gap: 14px; font-size: 0.82rem; color: var(--muted); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <header><h1>3. แผนที่แสดงความหนาแน่น</h1></header>
+  <div class="container">
+    <div class="card">
+      <div class="grid" id="grid"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#10B981"></i>ว่างมาก</span>
+        <span><i class="dot" style="background:#F59E0B"></i>ปานกลาง</span>
+        <span><i class="dot" style="background:#EF4444"></i>หนาแน่น</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    const data = [
+      { faculty: 'วิศวกรรมศาสตร์', total: 50, used: 38 },
+      { faculty: 'วิทยาศาสตร์', total: 80, used: 72 },
+      { faculty: 'มนุษยศาสตร์', total: 40, used: 12 },
+      { faculty: 'ศึกษาศาสตร์', total: 60, used: 38 }
+    ];
+    document.getElementById('grid').innerHTML = data.map(i => {
+      const free = i.total - i.used, r = free / i.total;
+      const bg = r > 0.4 ? '#10B981' : r >= 0.15 ? '#F59E0B' : '#EF4444';
+      return `<div class="zone" style="background:${bg}">${i.faculty}<small>ว่าง ${free} / ${i.total} คัน</small></div>`;
+    }).join('');
+  </script>
+</body>
+</html>
