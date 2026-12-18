@@ -36,7 +36,8 @@
       { faculty: 'วิศวกรรมศาสตร์', total: 50, used: 38 },
       { faculty: 'วิทยาศาสตร์', total: 80, used: 72 },
       { faculty: 'มนุษยศาสตร์', total: 40, used: 12 },
-      { faculty: 'ศึกษาศาสตร์', total: 60, used: 38 }
+      { faculty: 'ศึกษาศาสตร์', total: 60, used: 38 },
+      { faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 45 }
     ];
     document.getElementById('grid').innerHTML = data.map(i => {
       const free = i.total - i.used, r = free / i.total;
