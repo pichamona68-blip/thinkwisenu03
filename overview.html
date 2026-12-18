@@ -71,7 +71,7 @@
       </div>
     </div>
 
-    <h2 style="font-size: 1rem; margin-bottom: 12px; color: var(--text); display: flex; align-items: center; gap: 6px;">📍 สถานะจุดจอดรถทั้งหมด</h2>
+    <h2 style="font-size: 1rem; margin-bottom: 12px; color: var(--text); display: flex; align-items: center; gap: 6px;">📍 สถานะจุดจอดรถ (เรียงจากว่างมาก → น้อย)</h2>
     <div id="list"></div>
   </div>
 
@@ -92,6 +92,13 @@
       return ['หนาแน่น', '#EF4444'];
     }
 
+    function sortByFreeDesc(a, b) {
+      const freeA = a.total - a.used;
+      const freeB = b.total - b.used;
+      if (freeB !== freeA) return freeB - freeA;
+      return (freeB / b.total) - (freeA / a.total);
+    }
+
     const total = data.reduce((s, i) => s + i.total, 0);
     const used = data.reduce((s, i) => s + i.used, 0);
     const free = total - used;
@@ -103,7 +110,8 @@
     document.getElementById('s-pct').textContent = `ความหนาแน่น: ${pct}%`;
     document.getElementById('s-detail').textContent = `ใช้งานอยู่ ${used} จากทั้งหมด ${total} คัน`;
 
-    document.getElementById('list').innerHTML = data.map(i => {
+    const sorted = [...data].sort(sortByFreeDesc);
+    document.getElementById('list').innerHTML = sorted.map(i => {
       const f = i.total - i.used;
       const p = Math.round((i.used / i.total) * 100);
       const st = getStatus(f, i.total);
