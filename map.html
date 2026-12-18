@@ -5,44 +5,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ThinkwiseNU - แผนที่ความหนาแน่น</title>
   <style>
-    :root { --primary: #FF6B00; --bg: #F8F9FA; --card: #FFFFFF; --text: #1F2937; --muted: #6B7280; }
+    :root { --primary: #FF6B00; --light: #FFF8F3; --bg: #FFFBF7; --card: #FFFFFF; --text: #1F2937; --muted: #6B7280; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", sans-serif; }
-    body { background: var(--bg); color: var(--text); }
-    header { background: var(--primary); color: white; padding: 18px 16px; text-align: center; }
-    header h1 { font-size: 1.3rem; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    
+    header { background: linear-gradient(135deg, var(--primary), #FF8533); color: white; padding: 20px 16px; border-radius: 0 0 24px 24px; box-shadow: 0 4px 12px rgba(255, 107, 0, 0.15); }
+    .header-content { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+    .mascot-box { width: 56px; height: 56px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0; font-size: 32px; }
+    .header-text h1 { font-size: 1.4rem; font-weight: 800; }
+    .header-text p { font-size: 0.85rem; opacity: 0.9; margin-top: 2px; }
+
     .container { max-width: 680px; margin: 16px auto; padding: 0 16px; }
-    .card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
-    .zone { border-radius: 12px; padding: 24px 12px; text-align: center; color: white; font-weight: 700; }
-    .zone small { display: block; font-weight: 400; margin-top: 6px; font-size: 0.85rem; }
-    .legend { display: flex; justify-content: center; gap: 14px; font-size: 0.82rem; color: var(--muted); }
+    
+    .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); border: 1px solid #FFE2CC; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+    
+    .zone { border-radius: 12px; padding: 20px 14px; text-align: center; color: white; font-weight: 700; transition: 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .zone small { display: block; font-weight: 400; margin-top: 6px; font-size: 0.82rem; opacity: 0.95; }
+    .zone-name { font-size: 0.95rem; }
+    .zone-sub { font-size: 0.72rem; font-weight: 400; opacity: 0.85; margin-top: 2px; }
+
+    .legend { display: flex; justify-content: center; gap: 14px; font-size: 0.82rem; color: var(--muted); border-top: 1px solid #F1F3F5; padding-top: 12px; margin-top: 10px; flex-wrap: wrap; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
   </style>
 </head>
 <body>
-  <header><h1>แผนที่แสดงความหนาแน่น</h1></header>
+  <header>
+    <div class="header-content">
+      <div class="mascot-box">🐘</div>
+      <div class="header-text">
+        <h1>3. แผนที่แสดงความหนาแน่น</h1>
+        <p>ภาพรวมจุดจอดรถแบ่งตามสีความหนาแน่น</p>
+      </div>
+    </div>
+  </header>
+
   <div class="container">
     <div class="card">
       <div class="grid" id="grid"></div>
       <div class="legend">
-        <span><i class="dot" style="background:#10B981"></i>ว่างมาก</span>
-        <span><i class="dot" style="background:#F59E0B"></i>ปานกลาง</span>
-        <span><i class="dot" style="background:#EF4444"></i>หนาแน่น</span>
+        <span><i class="dot" style="background:#10B981"></i>ว่างมาก (>40%)</span>
+        <span><i class="dot" style="background:#F59E0B"></i>ปานกลาง (15-40%)</span>
+        <span><i class="dot" style="background:#EF4444"></i>หนาแน่น (<15%)</span>
       </div>
     </div>
   </div>
+
   <script>
     const data = [
-      { faculty: 'วิศวกรรมศาสตร์', total: 50, used: 38 },
-      { faculty: 'วิทยาศาสตร์', total: 80, used: 72 },
-      { faculty: 'มนุษยศาสตร์', total: 40, used: 12 },
-      { faculty: 'ศึกษาศาสตร์', total: 60, used: 38 },
-      { faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 45 }
+      { faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า', total: 30, used: 24 },
+      { faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก', total: 40, used: 32 },
+      { faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 72 },
+      { faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
+      { faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 },
+      { faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 45 },
+      { faculty: 'สำนักหอสมุด', zone: 'ห้องสมุด มน.', total: 60, used: 22 }
     ];
+
     document.getElementById('grid').innerHTML = data.map(i => {
       const free = i.total - i.used, r = free / i.total;
       const bg = r > 0.4 ? '#10B981' : r >= 0.15 ? '#F59E0B' : '#EF4444';
-      return `<div class="zone" style="background:${bg}">${i.faculty}<small>ว่าง ${free} / ${i.total} คัน</small></div>`;
+      return `<div class="zone" style="background:${bg}">
+        <div class="zone-name">${i.faculty}</div>
+        <div class="zone-sub">${i.zone}</div>
+        <small>ว่าง <strong>${free}</strong> / ${i.total} คัน</small>
+      </div>`;
     }).join('');
   </script>
 </body>
