@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThinkwiseNU - Dashboard หลังบ้าน (Admin)</title>
+  <style>
+    :root {
+      --primary: #FF6B00;
+      --primary-light: #FFF3EB;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --green: #10B981;
+      --yellow: #F59E0B;
+      --red: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    header {
+      background: #1F2937;
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 4px solid var(--primary);
+    }
+    header h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+    .tag { background: var(--primary); color: white; font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-top {
+      background: #374151;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-top.orange { background: var(--primary); }
+    .btn-top:hover { opacity: 0.9; }
+
+    .container { max-width: 980px; margin: 20px auto; padding: 0 16px; }
+
+    /* KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    @media (max-width: 700px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-top: 4px solid var(--primary); }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.8rem; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    /* Table Card */
+    .panel { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 20px; overflow-x: auto; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    .panel-title { font-size: 1rem; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: #F9FAFB; color: var(--muted); font-weight: 700; font-size: 0.8rem; }
+    tr:last-child td { border-bottom: none; }
+
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; color: white; }
+    .bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .bar-bg { flex: 1; background: #E5E7EB; height: 8px; border-radius: 4px; overflow: hidden; min-width: 80px; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.2s; }
+
+    .ctrl { display: flex; align-items: center; gap: 6px; }
+    .btn-sm {
+      width: 28px; height: 28px; border-radius: 6px; border: 1px solid #D1D5DB;
+      background: white; font-weight: 700; font-size: 1rem; cursor: pointer;
+    }
+    .btn-sm:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+
+    /* Quick Links */
+    .links-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .links-grid { grid-template-columns: 1fr; } }
+    .link-card {
+      display: block; background: #F9FAFB; border: 1px solid var(--border);
+      padding: 12px; border-radius: 10px; text-decoration: none; color: var(--text);
+      font-weight: 600; font-size: 0.88rem;
+    }
+    .link-card:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .link-card small { display: block; color: var(--muted); font-weight: 400; margin-top: 2px; font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ThinkwiseNU <span class="tag">ADMIN DASHBOARD</span></h1>
+    <div class="header-actions">
+      <button class="btn-top" onclick="exportCSV()">ดาวน์โหลด CSV</button>
+      <button class="btn-top orange" onclick="resetData()">รีเซ็ตตัวเลข</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- KPI -->
+    <div class="kpi-grid">
+      <div class="kpi" style="border-top-color:#3B82F6">
+        <div class="kpi-label">ช่องจอดทั้งหมด</div>
+        <div class="kpi-val" id="k-total">0</div>
+        <div class="kpi-sub">5 ลานจอดหลัก</div>
+      </div>
+      <div class="kpi" style="border-top-color:#EF4444">
+        <div class="kpi-label">ใช้งานอยู่ตอนนี้</div>
+        <div class="kpi-val" id="k-used">0</div>
+        <div class="kpi-sub">คัน</div>
+      </div>
+      <div class="kpi" style="border-top-color:#10B981">
+        <div class="kpi-label">ว่างทั้งหมด</div>
+        <div class="kpi-val" id="k-free">0</div>
+        <div class="kpi-sub">คัน</div>
+      </div>
+      <div class="kpi" style="border-top-color:#FF6B00">
+        <div class="kpi-label">ความหนาแน่นเฉลี่ย</div>
+        <div class="kpi-val" id="k-pct">0%</div>
+        <div class="kpi-sub" id="k-status">-</div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">สถานะลานจอดรถแยกตามคณะ / อาคาร</div>
+        <span style="font-size:0.8rem;color:var(--muted)" id="updated-at"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>คณะ / อาคาร</th>
+            <th>โซน</th>
+            <th>จอดอยู่ / ทั้งหมด</th>
+            <th>ว่าง</th>
+            <th>ความหนาแน่น</th>
+            <th>สถานะ</th>
+            <th>ปรับจำลอง</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <p class="note">
+        * หมายเหตุ: การกดปุ่ม <strong>+ / -</strong> เป็นการจำลองข้อมูลเฉพาะบนหน้าจอนี้ (Static Web) หากต้องการให้ตัวเลขที่แก้ไปอัปเดตหน้าเว็บผู้ใช้ทุกคนพร้อมกันแบบเรียลไทม์ สามารถต่อกับ Google Sheets หรือ Firebase เพิ่มเติมได้ในอนาคตครับ
+      </p>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">ลิงก์ลัดจัดการระบบ ThinkwiseNU</div>
+      </div>
+      <div class="links-grid">
+        <a class="link-card" href="/overview.html" target="_blank">1. หน้าภาพรวมผู้ใช้<small>/overview.html</small></a>
+        <a class="link-card" href="/faculty.html" target="_blank">2. หน้าค้นหาตามคณะ<small>/faculty.html</small></a>
+        <a class="link-card" href="/map.html" target="_blank">3. หน้าแผนที่ความหนาแน่น<small>/map.html</small></a>
+        <a class="link-card" href="/guide.html" target="_blank">4. หน้าวิธีใช้งาน<small>/guide.html</small></a>
+        <a class="link-card" href="/admin.html" target="_blank">5. หน้าติดต่อ Admin<small>/admin.html</small></a>
+        <a class="link-card" href="/feedback.html" target="_blank">6. หน้า Feedback (Google Form)<small>/feedback.html</small></a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultData = [
+      { id: 'eng', faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 38 },
+      { id: 'sci', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 72 },
+      { id: 'hum', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
+      { id: 'edu', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 },
+      { id: 'ptj', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 45 }
+    ];
+
+    let data = JSON.parse(JSON.stringify(defaultData));
+
+    function getStatus(free, total) {
+      const r = free / total;
+      if (r > 0.4) return ['ว่างมาก', '#10B981'];
+      if (r >= 0.15) return ['ปานกลาง', '#F59E0B'];
+      return ['หนาแน่น', '#EF4444'];
+    }
+
+    function adjust(id, delta) {
+      const item = data.find(i => i.id === id);
+      if (!item) return;
+      item.used = Math.max(0, Math.min(item.total, item.used + delta));
+      render();
+    }
+
+    function resetData() {
+      data = JSON.parse(JSON.stringify(defaultData));
+      render();
+    }
+
+    function exportCSV() {
+      const header = ['คณะ/อาคาร', 'โซน', 'ทั้งหมด', 'ใช้งานอยู่', 'ว่าง', 'ความหนาแน่น(%)', 'สถานะ'];
+      const rows = data.map(i => {
+        const free = i.total - i.used;
+        const pct = Math.round((i.used / i.total) * 100);
+        const st = getStatus(free, i.total)[0];
+        return [i.faculty, i.zone, i.total, i.used, free, pct, st].join(',');
+      });
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'thinkwisenu-dashboard.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      const total = data.reduce((s, i) => s + i.total, 0);
+      const used = data.reduce((s, i) => s + i.used, 0);
+      const free = total - used;
+      const pct = Math.round((used / total) * 100);
+      const avgSt = getStatus(free, total);
+
+      document.getElementById('k-total').textContent = total;
+      document.getElementById('k-used').textContent = used;
+      document.getElementById('k-free').textContent = free;
+      document.getElementById('k-pct').textContent = pct + '%';
+      document.getElementById('k-status').innerHTML = `<span style="color:${avgSt[1]};font-weight:700">${avgSt[0]}</span>`;
+      document.getElementById('updated-at').textContent = 'อัปเดตล่าสุด: ' + new Date().toLocaleTimeString('th-TH');
+
+      document.getElementById('tbody').innerHTML = data.map(i => {
+        const f = i.total - i.used;
+        const p = Math.round((i.used / i.total) * 100);
+        const st = getStatus(f, i.total);
+        return `<tr>
+          <td><strong>${i.faculty}</strong></td>
+          <td>${i.zone}</td>
+          <td>${i.used} / ${i.total}</td>
+          <td><strong>${f}</strong> คัน</td>
+          <td>
+            <div class="bar-wrap">
+              <div class="bar-bg"><div class="bar-fill" style="width:${p}%;background:${st[1]}"></div></div>
+              <span>${p}%</span>
+            </div>
+          </td>
+          <td><span class="badge" style="background:${st[1]}">${st[0]}</span></td>
+          <td>
+            <div class="ctrl">
+              <button class="btn-sm" onclick="adjust('${i.id}', -1)" title="ลดรถ 1 คัน">-</button>
+              <button class="btn-sm" onclick="adjust('${i.id}', 1)" title="เพิ่มรถ 1 คัน">+</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
