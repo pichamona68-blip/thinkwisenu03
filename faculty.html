@@ -46,7 +46,7 @@
       <div class="mascot-box">🐘</div>
       <div class="header-text">
         <h1>2. ค้นหาที่จอดรถตามคณะ</h1>
-        <p>เรียงลำดับจากว่างมากไปน้อย · ที่จอดใกล้เคียงเรียงจากใกล้ไปไกล</p>
+        <p>เช็กจุดจอดใกล้คณะและทางเลือกสำรองใน มน.</p>
       </div>
     </div>
   </header>
@@ -213,14 +213,13 @@
       let html = '';
       if (selected.spots && selected.spots.length > 0) {
         const sortedSpots = [...selected.spots].sort(sortByFreeDesc);
-        html += `<div class="sub-title">พบ ${sortedSpots.length} จุดจอดใน${selected.faculty} (ว่างมาก → น้อย)</div>`;
+        html += `<div class="sub-title">จุดจอดใน${selected.faculty} (${sortedSpots.length} แห่ง)</div>`;
         html += sortedSpots.map(s => renderCard(s.name, s.zone, s.total, s.used)).join('');
       } else {
         html += renderCard(selected.faculty, selected.zone, selected.total, selected.used);
       }
       listEl.innerHTML = html;
 
-      // คงลำดับใกล้ → ไกล ตามที่กำหนดใน nearby
       const nearbyCards = selected.nearby.map(item => {
         const n = data.find(x => x.id === item.id);
         if (!n) return '';
@@ -244,7 +243,7 @@
       }).join('');
 
       nearbyEl.innerHTML = `<div class="nearby-section">
-        <div class="nearby-heading">🛵 เผื่อเต็ม — แนะนำพื้นที่จอดใกล้เคียง (ใกล้ → ไกล)</div>
+        <div class="nearby-heading">🛵 เผื่อเต็ม — แนะนำพื้นที่จอดใกล้เคียง</div>
         ${nearbyCards}
       </div>`;
     }
