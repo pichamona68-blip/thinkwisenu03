@@ -3,63 +3,130 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ThinkwiseNU - ดูที่จอดรถโดยรวม</title>
+  <title>ThinkwiseNU - ภาพรวมที่จอดรถ ม.นเรศวร</title>
   <style>
-    :root { --primary: #FF6B00; --bg: #F8F9FA; --card: #FFFFFF; --text: #1F2937; --muted: #6B7280; --green: #10B981; --yellow: #F59E0B; --red: #EF4444; }
+    :root { --primary: #FF6B00; --light: #FFF8F3; --bg: #FFFBF7; --card: #FFFFFF; --text: #1F2937; --muted: #6B7280; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 30px; }
-    header { background: var(--primary); color: white; padding: 18px 16px; text-align: center; }
-    header h1 { font-size: 1.3rem; }
-    header p { font-size: 0.85rem; opacity: 0.9; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    
+    /* Header & Mascot */
+    header { background: linear-gradient(135deg, var(--primary), #FF8533); color: white; padding: 20px 16px; border-radius: 0 0 24px 24px; box-shadow: 0 4px 12px rgba(255, 107, 0, 0.15); }
+    .header-content { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+    .mascot-box { width: 56px; height: 56px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0; font-size: 32px; }
+    .header-text h1 { font-size: 1.4rem; font-weight: 800; }
+    .header-text p { font-size: 0.85rem; opacity: 0.9; margin-top: 2px; }
+
     .container { max-width: 680px; margin: 16px auto; padding: 0 16px; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-    .stat-box { background: var(--card); padding: 14px 8px; border-radius: 12px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-    .stat-box .num { font-size: 1.6rem; font-weight: 700; }
-    .stat-box .label { font-size: 0.78rem; color: var(--muted); }
-    .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 5px solid var(--primary); }
+    
+    /* Banner Welcome */
+    .welcome-banner { background: var(--light); border: 1.5px solid #FFE2CC; border-radius: 16px; padding: 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 14px; }
+    .banner-icon { font-size: 2.2rem; }
+    .banner-info { flex: 1; }
+    .banner-title { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+    .banner-desc { font-size: 0.82rem; color: var(--text); margin-top: 2px; }
+    .badge-live { display: inline-block; background: var(--primary); color: white; font-size: 0.72rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; margin-top: 4px; }
+
+    /* Summary Card */
+    .sum-card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 10px rgba(255, 107, 0, 0.04); border: 1px solid #FFE2CC; text-align: center; }
+    .sum-num { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin: 6px 0; }
+    .sum-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .progress-outer { background: #E5E7EB; height: 10px; border-radius: 5px; overflow: hidden; margin: 10px 0; }
+    .progress-inner { height: 100%; background: var(--primary); border-radius: 5px; }
+
+    /* Parking Area Cards */
+    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border-left: 6px solid var(--primary); transition: 0.2s; border-top: 1px solid #F1F3F5; border-right: 1px solid #F1F3F5; border-bottom: 1px solid #F1F3F5; }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; color: white; }
-    .bar-bg { background: #E5E7EB; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+    .area-title { font-weight: 700; font-size: 0.95rem; }
+    .area-zone { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
+    .badge { padding: 4px 12px; border-radius: 14px; font-size: 0.75rem; font-weight: 700; color: white; }
+    .bar-bg { background: #F1F3F5; height: 8px; border-radius: 4px; overflow: hidden; margin: 10px 0; }
     .bar-fill { height: 100%; border-radius: 4px; }
-    .footer { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
+    .card-footer { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); font-weight: 500; }
   </style>
 </head>
 <body>
   <header>
-    <h1>ภาพรวมที่จอดรถทั้งหมด</h1>
-    <p>ThinkwiseNU ม.นเรศวร</p>
-  </header>
-  <div class="container">
-    <div class="stats">
-      <div class="stat-box"><div class="num" id="t">0</div><div class="label">ทั้งหมด</div></div>
-      <div class="stat-box"><div class="num" style="color:var(--green)" id="f">0</div><div class="label">ว่างอยู่</div></div>
-      <div class="stat-box"><div class="num" style="color:var(--red)" id="u">0</div><div class="label">มีรถจอด</div></div>
+    <div class="header-content">
+      <div class="mascot-box">🐘</div>
+      <div class="header-text">
+        <h1>ThinkwiseNU</h1>
+        <p>ระบบเช็คที่จอดรถจักรยานยนต์ ม.นเรศวร</p>
+      </div>
     </div>
+  </header>
+
+  <div class="container">
+    <div class="welcome-banner">
+      <div class="banner-icon">🛵</div>
+      <div class="banner-info">
+        <div class="banner-title">สวัสดีชาว มน. ขี่มอเตอร์ไซค์สวมหมวกกันน็อคด้วยนะฮะ!</div>
+        <div class="banner-desc">วันนี้มีที่จอดรถจักรยานยนต์ว่างรวมทั้งหมด <strong id="b-free">-</strong> คัน</div>
+        <span class="badge-live">⏱ อัปเดตเรียลไทม์ล่าสุด</span>
+      </div>
+    </div>
+
+    <div class="sum-card">
+      <div class="sum-label">ว่างทั้งหมดตอนนี้</div>
+      <div class="sum-num" id="s-free">- / - คัน</div>
+      <div class="progress-outer"><div class="progress-inner" id="s-bar" style="width: 0%"></div></div>
+      <div class="card-footer">
+        <span id="s-pct">ความหนาแน่น: -%</span>
+        <span id="s-detail">ใช้งานอยู่ - จากทั้งหมด - คัน</span>
+      </div>
+    </div>
+
+    <h2 style="font-size: 1rem; margin-bottom: 12px; color: var(--text); display: flex; align-items: center; gap: 6px;">📍 สถานะจุดจอดรถทั้งหมด</h2>
     <div id="list"></div>
   </div>
+
   <script>
     const data = [
-      { faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 38 },
-      { faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 72 },
-      { faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
-      { faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 },
-      { faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 45 }
+      { id: 'eng-ee', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ลานจอดข้างตึกไฟฟ้า EE', total: 30, used: 24 },
+      { id: 'eng-en', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลักตึกวิศวะ EN', total: 40, used: 32 },
+      { id: 'sci', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 72 },
+      { id: 'hum', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
+      { id: 'edu', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 },
+      { id: 'ptj', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 45 },
+      { id: 'lib', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 22 }
     ];
-    let total = 0, used = 0, html = '';
-    data.forEach(i => {
-      total += i.total; used += i.used;
-      const free = i.total - i.used, pct = Math.round(i.used / i.total * 100), r = free / i.total;
-      const st = r > 0.4 ? ['ว่างมาก', '#10B981'] : r >= 0.15 ? ['ปานกลาง', '#F59E0B'] : ['หนาแน่น', '#EF4444'];
-      html += `<div class="card" style="border-left-color:${st[1]}">
-        <div class="card-header"><strong>${i.faculty} (${i.zone})</strong><span class="badge" style="background:${st[1]}">${st[0]}</span></div>
-        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${st[1]}"></div></div>
-        <div class="footer"><span>ว่าง <strong>${free}</strong> คัน</span><span>${i.used}/${i.total} (${pct}%)</span></div>
+
+    function getStatus(free, total) {
+      const r = free / total;
+      if (r > 0.4) return ['ว่างมาก', '#10B981'];
+      if (r >= 0.15) return ['ปานกลาง', '#F59E0B'];
+      return ['หนาแน่น', '#EF4444'];
+    }
+
+    const total = data.reduce((s, i) => s + i.total, 0);
+    const used = data.reduce((s, i) => s + i.used, 0);
+    const free = total - used;
+    const pct = Math.round((used / total) * 100);
+
+    document.getElementById('b-free').textContent = free;
+    document.getElementById('s-free').textContent = `${free} / ${total} คัน`;
+    document.getElementById('s-bar').style.width = `${pct}%`;
+    document.getElementById('s-pct').textContent = `ความหนาแน่น: ${pct}%`;
+    document.getElementById('s-detail').textContent = `ใช้งานอยู่ ${used} จากทั้งหมด ${total} คัน`;
+
+    document.getElementById('list').innerHTML = data.map(i => {
+      const f = i.total - i.used;
+      const p = Math.round((i.used / i.total) * 100);
+      const st = getStatus(f, i.total);
+      return `<div class="card" style="border-left-color:${st[1]}">
+        <div class="card-header">
+          <div>
+            <div class="area-title">${i.faculty}</div>
+            <div class="area-zone">${i.zone}</div>
+          </div>
+          <span class="badge" style="background:${st[1]}">${st[0]}</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${p}%;background:${st[1]}"></div></div>
+        <div class="card-footer">
+          <span>ว่าง <strong>${f}</strong> คัน</span>
+          <span>${i.used}/${i.total} (${p}%)</span>
+        </div>
       </div>`;
-    });
-    document.getElementById('t').textContent = total;
-    document.getElementById('u').textContent = used;
-    document.getElementById('f').textContent = total - used;
-    document.getElementById('list').innerHTML = html;
+    }).join('');
   </script>
 </body>
 </html>
