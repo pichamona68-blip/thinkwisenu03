@@ -33,7 +33,17 @@
     }
     header h1 { font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
     .tag { background: var(--primary); color: white; font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    select.month-select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #4B5563;
+      background: #374151;
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .btn-top {
       background: #374151;
       color: white;
@@ -43,7 +53,6 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      text-decoration: none;
     }
     .btn-top.orange { background: var(--primary); }
     .btn-top:hover { opacity: 0.9; }
@@ -58,10 +67,29 @@
     .kpi-val { font-size: 1.8rem; font-weight: 800; margin-top: 4px; }
     .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 
-    /* Table Card */
+    /* Panels */
     .panel { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 20px; overflow-x: auto; }
     .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
     .panel-title { font-size: 1rem; font-weight: 700; }
+
+    /* Monthly Trend Chart */
+    .trend-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 600px) { .trend-grid { grid-template-columns: 1fr; } }
+    .trend-card {
+      background: #F9FAFB;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .trend-card.active { border-color: var(--primary); background: var(--primary-light); }
+    .trend-month { font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .trend-bar-bg { background: #E5E7EB; height: 12px; border-radius: 6px; overflow: hidden; margin: 8px 0; }
+    .trend-bar-fill { height: 100%; border-radius: 6px; }
+    .trend-meta { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; }
+
+    /* Table */
     table { width: 100%; border-collapse: collapse; min-width: 620px; }
     th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
     th { background: #F9FAFB; color: var(--muted); font-weight: 700; font-size: 0.8rem; }
@@ -96,8 +124,13 @@
   <header>
     <h1>ThinkwiseNU <span class="tag">ADMIN DASHBOARD</span></h1>
     <div class="header-actions">
+      <select id="monthSelect" class="month-select" onchange="changeMonth(this.value)">
+        <option value="2026-12">ธันวาคม 2569 (ล่าสุด)</option>
+        <option value="2026-11">พฤศจิกายน 2569</option>
+        <option value="2026-10">ตุลาคม 2569</option>
+      </select>
       <button class="btn-top" onclick="exportCSV()">ดาวน์โหลด CSV</button>
-      <button class="btn-top orange" onclick="resetData()">รีเซ็ตตัวเลข</button>
+      <button class="btn-top orange" onclick="resetCurrentMonth()">รีเซ็ตเดือนนี้</button>
     </div>
   </header>
 
@@ -110,12 +143,12 @@
         <div class="kpi-sub">5 ลานจอดหลัก</div>
       </div>
       <div class="kpi" style="border-top-color:#EF4444">
-        <div class="kpi-label">ใช้งานอยู่ตอนนี้</div>
+        <div class="kpi-label">ใช้งานเฉลี่ย</div>
         <div class="kpi-val" id="k-used">0</div>
         <div class="kpi-sub">คัน</div>
       </div>
       <div class="kpi" style="border-top-color:#10B981">
-        <div class="kpi-label">ว่างทั้งหมด</div>
+        <div class="kpi-label">ว่างเฉลี่ย</div>
         <div class="kpi-val" id="k-free">0</div>
         <div class="kpi-sub">คัน</div>
       </div>
@@ -126,10 +159,18 @@
       </div>
     </div>
 
+    <!-- 3-Month Comparison -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">เปรียบเทียบความหนาแน่นย้อนหลัง 3 เดือน (กดเลือกเดือนได้)</div>
+      </div>
+      <div class="trend-grid" id="trendGrid"></div>
+    </div>
+
     <!-- Table -->
     <div class="panel">
       <div class="panel-header">
-        <div class="panel-title">สถานะลานจอดรถแยกตามคณะ / อาคาร</div>
+        <div class="panel-title" id="tableTitle">สถานะลานจอดรถแยกตามคณะ / อาคาร</div>
         <span style="font-size:0.8rem;color:var(--muted)" id="updated-at"></span>
       </div>
       <table>
@@ -147,7 +188,7 @@
         <tbody id="tbody"></tbody>
       </table>
       <p class="note">
-        * หมายเหตุ: การกดปุ่ม <strong>+ / -</strong> เป็นการจำลองข้อมูลเฉพาะบนหน้าจอนี้ (Static Web) หากต้องการให้ตัวเลขที่แก้ไปอัปเดตหน้าเว็บผู้ใช้ทุกคนพร้อมกันแบบเรียลไทม์ สามารถต่อกับ Google Sheets หรือ Firebase เพิ่มเติมได้ในอนาคตครับ
+        * หมายเหตุ: ข้อมูลเดือนตุลาคมและพฤศจิกายน 2569 เป็นข้อมูลตัวอย่างย้อนหลังเพื่อแสดงภาพรวมบน Static Web หากต้องการบันทึกสถิติจริงอัตโนมัติทุกเดือน สามารถเชื่อม Google Sheets + Apps Script เพิ่มเติมได้ครับ
       </p>
     </div>
 
@@ -168,15 +209,38 @@
   </div>
 
   <script>
-    const defaultData = [
-      { id: 'eng', faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 38 },
-      { id: 'sci', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 72 },
-      { id: 'hum', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
-      { id: 'edu', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 },
-      { id: 'ptj', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 45 }
-    ];
+    const monthLabels = {
+      '2026-12': 'ธันวาคม 2569',
+      '2026-11': 'พฤศจิกายน 2569',
+      '2026-10': 'ตุลาคม 2569'
+    };
 
-    let data = JSON.parse(JSON.stringify(defaultData));
+    const initialHistory = {
+      '2026-12': [
+        { id: 'eng', faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 38 },
+        { id: 'sci', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 72 },
+        { id: 'hum', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
+        { id: 'edu', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 },
+        { id: 'ptj', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 45 }
+      ],
+      '2026-11': [
+        { id: 'eng', faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 42 },
+        { id: 'sci', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 68 },
+        { id: 'hum', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 24 },
+        { id: 'edu', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 45 },
+        { id: 'ptj', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 56 }
+      ],
+      '2026-10': [
+        { id: 'eng', faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 31 },
+        { id: 'sci', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 54 },
+        { id: 'hum', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 18 },
+        { id: 'edu', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 29 },
+        { id: 'ptj', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดอาคารปราบไตรจักร', total: 70, used: 34 }
+      ]
+    };
+
+    let historyData = JSON.parse(JSON.stringify(initialHistory));
+    let currentMonth = '2026-12';
 
     function getStatus(free, total) {
       const r = free / total;
@@ -185,37 +249,45 @@
       return ['หนาแน่น', '#EF4444'];
     }
 
+    function changeMonth(m) {
+      currentMonth = m;
+      document.getElementById('monthSelect').value = m;
+      render();
+    }
+
     function adjust(id, delta) {
-      const item = data.find(i => i.id === id);
+      const item = historyData[currentMonth].find(i => i.id === id);
       if (!item) return;
       item.used = Math.max(0, Math.min(item.total, item.used + delta));
       render();
     }
 
-    function resetData() {
-      data = JSON.parse(JSON.stringify(defaultData));
+    function resetCurrentMonth() {
+      historyData[currentMonth] = JSON.parse(JSON.stringify(initialHistory[currentMonth]));
       render();
     }
 
     function exportCSV() {
-      const header = ['คณะ/อาคาร', 'โซน', 'ทั้งหมด', 'ใช้งานอยู่', 'ว่าง', 'ความหนาแน่น(%)', 'สถานะ'];
+      const data = historyData[currentMonth];
+      const header = ['เดือน', 'คณะ/อาคาร', 'โซน', 'ทั้งหมด', 'ใช้งานอยู่', 'ว่าง', 'ความหนาแน่น(%)', 'สถานะ'];
       const rows = data.map(i => {
         const free = i.total - i.used;
         const pct = Math.round((i.used / i.total) * 100);
         const st = getStatus(free, i.total)[0];
-        return [i.faculty, i.zone, i.total, i.used, free, pct, st].join(',');
+        return [monthLabels[currentMonth], i.faculty, i.zone, i.total, i.used, free, pct, st].join(',');
       });
       const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'thinkwisenu-dashboard.csv';
+      a.download = `thinkwisenu-${currentMonth}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
     function render() {
+      const data = historyData[currentMonth];
       const total = data.reduce((s, i) => s + i.total, 0);
       const used = data.reduce((s, i) => s + i.used, 0);
       const free = total - used;
@@ -227,8 +299,33 @@
       document.getElementById('k-free').textContent = free;
       document.getElementById('k-pct').textContent = pct + '%';
       document.getElementById('k-status').innerHTML = `<span style="color:${avgSt[1]};font-weight:700">${avgSt[0]}</span>`;
-      document.getElementById('updated-at').textContent = 'อัปเดตล่าสุด: ' + new Date().toLocaleTimeString('th-TH');
+      document.getElementById('tableTitle').textContent = `สถานะลานจอดรถแยกตามคณะ / อาคาร — ${monthLabels[currentMonth]}`;
+      document.getElementById('updated-at').textContent = 'แสดงผลเมื่อ: ' + new Date().toLocaleTimeString('th-TH');
 
+      // Render 3-month trend cards
+      document.getElementById('trendGrid').innerHTML = Object.keys(monthLabels).map(m => {
+        const list = historyData[m];
+        const mTotal = list.reduce((s, i) => s + i.total, 0);
+        const mUsed = list.reduce((s, i) => s + i.used, 0);
+        const mFree = mTotal - mUsed;
+        const mPct = Math.round((mUsed / mTotal) * 100);
+        const mSt = getStatus(mFree, mTotal);
+        return `<div class="trend-card ${m === currentMonth ? 'active' : ''}" onclick="changeMonth('${m}')">
+          <div class="trend-month">
+            <span>${monthLabels[m]}</span>
+            <span style="color:${mSt[1]}">${mPct}%</span>
+          </div>
+          <div class="trend-bar-bg">
+            <div class="trend-bar-fill" style="width:${mPct}%;background:${mSt[1]}"></div>
+          </div>
+          <div class="trend-meta">
+            <span>จอดเฉลี่ย ${mUsed} คัน</span>
+            <span>ว่าง ${mFree} คัน</span>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Render table
       document.getElementById('tbody').innerHTML = data.map(i => {
         const f = i.total - i.used;
         const p = Math.round((i.used / i.total) * 100);
