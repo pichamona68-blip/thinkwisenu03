@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThinkwiseNU - ดูที่จอดรถโดยรวม</title>
+  <style>
+    :root { --primary: #FF6B00; --bg: #F8F9FA; --card: #FFFFFF; --text: #1F2937; --muted: #6B7280; --green: #10B981; --yellow: #F59E0B; --red: #EF4444; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 30px; }
+    header { background: var(--primary); color: white; padding: 18px 16px; text-align: center; }
+    header h1 { font-size: 1.3rem; }
+    header p { font-size: 0.85rem; opacity: 0.9; }
+    .container { max-width: 680px; margin: 16px auto; padding: 0 16px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: var(--card); padding: 14px 8px; border-radius: 12px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .stat-box .num { font-size: 1.6rem; font-weight: 700; }
+    .stat-box .label { font-size: 0.78rem; color: var(--muted); }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 5px solid var(--primary); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; color: white; }
+    .bar-bg { background: #E5E7EB; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+    .footer { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ภาพรวมที่จอดรถทั้งหมด</h1>
+    <p>ThinkwiseNU ม.นเรศวร</p>
+  </header>
+  <div class="container">
+    <div class="stats">
+      <div class="stat-box"><div class="num" id="t">0</div><div class="label">ทั้งหมด</div></div>
+      <div class="stat-box"><div class="num" style="color:var(--green)" id="f">0</div><div class="label">ว่างอยู่</div></div>
+      <div class="stat-box"><div class="num" style="color:var(--red)" id="u">0</div><div class="label">มีรถจอด</div></div>
+    </div>
+    <div id="list"></div>
+  </div>
+  <script>
+    const data = [
+      { faculty: 'วิศวกรรมศาสตร์', zone: 'ตึก EE', total: 50, used: 38 },
+      { faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 72 },
+      { faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
+      { faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 }
+    ];
+    let total = 0, used = 0, html = '';
+    data.forEach(i => {
+      total += i.total; used += i.used;
+      const free = i.total - i.used, pct = Math.round(i.used / i.total * 100), r = free / i.total;
+      const st = r > 0.4 ? ['ว่างมาก', '#10B981'] : r >= 0.15 ? ['ปานกลาง', '#F59E0B'] : ['หนาแน่น', '#EF4444'];
+      html += `<div class="card" style="border-left-color:${st[1]}">
+        <div class="card-header"><strong>${i.faculty} (${i.zone})</strong><span class="badge" style="background:${st[1]}">${st[0]}</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${st[1]}"></div></div>
+        <div class="footer"><span>ว่าง <strong>${free}</strong> คัน</span><span>${i.used}/${i.total} (${pct}%)</span></div>
+      </div>`;
+    });
+    document.getElementById('t').textContent = total;
+    document.getElementById('u').textContent = used;
+    document.getElementById('f').textContent = total - used;
+    document.getElementById('list').innerHTML = html;
+  </script>
+</body>
+</html>
