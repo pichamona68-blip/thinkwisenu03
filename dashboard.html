@@ -200,7 +200,7 @@
       </div>
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">สัดส่วนสวมหมวก (เป้า 85%)</div>
+          <div class="panel-title">สัดส่วนสวมหมวก (เป้า 50%)</div>
         </div>
         <div class="chart-box" id="helmetChart"></div>
       </div>
@@ -230,7 +230,7 @@
         <tbody id="tbody"></tbody>
       </table>
       <p class="note">
-        * หมายเหตุ: ปุ่ม <strong>ดูเฉพาะจุดเสี่ยง</strong> จะกรองเฉพาะจุดที่หนาแน่น (ว่าง &lt; 15%) หรืออัตราการสวมหมวกต่ำกว่า 85% เพื่อให้แอดมินลงพื้นที่ได้ตรงจุด
+        * หมายเหตุ: ข้อมูลตั้งต้นสะท้อนว่าคนส่วนใหญ่ยังไม่สวมหมวกกันน็อค ปุ่ม <strong>ดูเฉพาะจุดเสี่ยง</strong> จะกรองจุดที่หนาแน่น (ว่าง &lt; 15%) หรืออัตราการสวมหมวกต่ำกว่า 50%
       </p>
     </div>
 
@@ -257,31 +257,31 @@
 
     const initialHistory = {
       '2026-12': [
-        { id: 'eng-ee', short: 'EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 24, helmet: 22 },
-        { id: 'eng-en', short: 'EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 32, helmet: 29 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 72, helmet: 60 },
-        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12, helmet: 11 },
-        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38, helmet: 31 },
-        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 45, helmet: 41 },
-        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 22, helmet: 20 }
+        { id: 'eng-ee', short: 'EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 24, helmet: 8 },
+        { id: 'eng-en', short: 'EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 32, helmet: 11 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 72, helmet: 18 },
+        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12, helmet: 5 },
+        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38, helmet: 12 },
+        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 45, helmet: 16 },
+        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 22, helmet: 9 }
       ],
       '2026-11': [
-        { id: 'eng-ee', short: 'EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 25, helmet: 22 },
-        { id: 'eng-en', short: 'EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 35, helmet: 30 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 68, helmet: 58 },
-        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 22, helmet: 19 },
-        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 44, helmet: 37 },
-        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 55, helmet: 46 },
-        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 31, helmet: 27 }
+        { id: 'eng-ee', short: 'EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 25, helmet: 7 },
+        { id: 'eng-en', short: 'EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 35, helmet: 10 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 68, helmet: 16 },
+        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 22, helmet: 7 },
+        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 44, helmet: 13 },
+        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 55, helmet: 17 },
+        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 31, helmet: 11 }
       ],
       '2026-10': [
-        { id: 'eng-ee', short: 'EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 18, helmet: 15 },
-        { id: 'eng-en', short: 'EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 26, helmet: 21 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 55, helmet: 45 },
-        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 15, helmet: 13 },
-        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 30, helmet: 25 },
-        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 38, helmet: 32 },
-        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 19, helmet: 16 }
+        { id: 'eng-ee', short: 'EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 18, helmet: 6 },
+        { id: 'eng-en', short: 'EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 26, helmet: 9 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 55, helmet: 15 },
+        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 15, helmet: 6 },
+        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 30, helmet: 10 },
+        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 38, helmet: 13 },
+        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 19, helmet: 7 }
       ]
     };
 
@@ -424,11 +424,11 @@
       const plotH = h - padT - padB;
       const slotW = plotW / data.length;
       const barW = Math.min(28, slotW * 0.65);
-      const targetY = padT + (1 - 0.85) * plotH;
+      const targetY = padT + (1 - 0.5) * plotH;
 
       const bars = data.map((i, idx) => {
         const hPct = i.used > 0 ? Math.round((i.helmet / i.used) * 100) : 0;
-        const color = hPct >= 85 ? '#2563EB' : '#F59E0B';
+        const color = hPct >= 50 ? '#2563EB' : hPct >= 30 ? '#F59E0B' : '#EF4444';
         const barH = (hPct / 100) * plotH;
         const x = padL + idx * slotW + (slotW - barW) / 2;
         const y = padT + (plotH - barH);
@@ -442,7 +442,7 @@
       document.getElementById('helmetChart').innerHTML = `
         <svg class="chart" viewBox="0 0 ${w} ${h}">
           <line x1="${padL}" y1="${targetY}" x2="${w - padR}" y2="${targetY}" stroke="#EF4444" stroke-dasharray="4 3" stroke-width="1.5"/>
-          <text x="${w - padR}" y="${targetY - 4}" text-anchor="end" font-size="9" font-weight="700" fill="#EF4444">เป้า 85%</text>
+          <text x="${w - padR}" y="${targetY - 4}" text-anchor="end" font-size="9" font-weight="700" fill="#EF4444">เป้า 50%</text>
           ${bars}
         </svg>`;
     }
@@ -465,7 +465,6 @@
       document.getElementById('k-helmet').textContent = `${helmet} คน`;
       document.getElementById('k-helmet-pct').textContent = `คิดเป็น ${helmetPct}% ของผู้จอด`;
 
-      // Insights
       const densest = [...data].sort((a, b) => (b.used / b.total) - (a.used / a.total))[0];
       const freest = [...data].sort((a, b) => (b.total - b.used) - (a.total - a.used))[0];
       const lowestHelmet = [...data].sort((a, b) => (a.helmet / Math.max(1, a.used)) - (b.helmet / Math.max(1, b.used)))[0];
@@ -492,7 +491,7 @@
         ? data.filter(i => {
             const f = i.total - i.used;
             const hPct = i.used > 0 ? (i.helmet / i.used) : 1;
-            return (f / i.total) < 0.15 || hPct < 0.85;
+            return (f / i.total) < 0.15 || hPct < 0.5;
           })
         : data;
 
