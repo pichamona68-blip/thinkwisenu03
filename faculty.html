@@ -17,8 +17,16 @@
 
     .container { max-width: 680px; margin: 16px auto; padding: 0 16px; }
 
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .btn { background: white; border: 1.5px solid #D1D5DB; padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    /* กล่องแถบคณะแบบย่อ/ขยายได้ */
+    .filter-box { background: var(--card); border: 1.5px solid #FFE2CC; border-radius: 16px; padding: 12px 14px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(255, 107, 0, 0.04); }
+    .filter-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
+    .filter-current { font-size: 0.88rem; color: var(--muted); }
+    .filter-current strong { color: var(--primary); font-size: 0.95rem; }
+    .toggle-btn { background: var(--light); border: 1px solid #FED7AA; color: var(--primary); padding: 6px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #FFE2CC; }
+    .filters.collapsed { display: none; }
+
+    .btn { background: white; border: 1.5px solid #D1D5DB; padding: 7px 13px; border-radius: 20px; font-size: 0.83rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
     .btn.active { background: var(--light); border-color: var(--primary); color: var(--primary); }
 
     .sub-title { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin: 4px 0 10px; }
@@ -45,14 +53,21 @@
     <div class="header-content">
       <div class="mascot-box">🐘</div>
       <div class="header-text">
-        <h1>ค้นหาที่จอดรถตามคณะ</h1>
+        <h1>2. ค้นหาที่จอดรถตามคณะ</h1>
         <p>เช็กจุดจอดใกล้คณะและทางเลือกสำรองใน มน.</p>
       </div>
     </div>
   </header>
 
   <div class="container">
-    <div class="filters" id="filters"></div>
+    <div class="filter-box">
+      <div class="filter-top" onclick="toggleFilters()">
+        <div class="filter-current">กำลังดู: <strong id="currentLabel">ทั้งหมด</strong></div>
+        <button type="button" class="toggle-btn" id="toggleBtn">เลือกคณะ ▾</button>
+      </div>
+      <div class="filters collapsed" id="filters"></div>
+    </div>
+
     <div id="list"></div>
     <div id="nearby-box"></div>
   </div>
@@ -143,6 +158,16 @@
       }
     ];
 
+    let isExpanded = false;
+
+    function toggleFilters(forceState) {
+      isExpanded = typeof forceState === 'boolean' ? forceState : !isExpanded;
+      const el = document.getElementById('filters');
+      const btn = document.getElementById('toggleBtn');
+      el.classList.toggle('collapsed', !isExpanded);
+      btn.textContent = isExpanded ? 'ซ่อน ▴' : 'เลือกคณะ ▾';
+    }
+
     function getStatus(free, total) {
       const r = free / total;
       if (r > 0.4) return ['ว่างมาก', '#10B981'];
@@ -160,13 +185,21 @@
     function renderFilters(activeId) {
       const sortedFaculties = [...data].sort(sortByFreeDesc);
       const buttons = [
-        `<button class="btn ${activeId === 'all' ? 'active' : ''}" data-id="all" onclick="show('all', this)">ทั้งหมด</button>`,
+        `<button class="btn ${activeId === 'all' ? 'active' : ''}" onclick="pickFaculty('all')">ทั้งหมด</button>`,
         ...sortedFaculties.map(i => {
           const free = i.total - i.used;
-          return `<button class="btn ${activeId === i.id ? 'active' : ''}" data-id="${i.id}" onclick="show('${i.id}', this)">${i.label} (ว่าง ${free})</button>`;
+          return `<button class="btn ${activeId === i.id ? 'active' : ''}" onclick="pickFaculty('${i.id}')">${i.label} (ว่าง ${free})</button>`;
         })
       ];
       document.getElementById('filters').innerHTML = buttons.join('');
+
+      const activeItem = data.find(i => i.id === activeId);
+      document.getElementById('currentLabel').textContent = activeItem ? activeItem.label : 'ทั้งหมด (6 จุด)';
+    }
+
+    function pickFaculty(id) {
+      show(id);
+      toggleFilters(false);
     }
 
     function renderCard(title, zone, total, used) {
@@ -191,6 +224,7 @@
 
     function selectById(targetId) {
       show(targetId);
+      toggleFilters(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
