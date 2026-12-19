@@ -10,12 +10,10 @@
         body, html { width: 100%; height: 100%; overflow: hidden; background-color: #FAF4EB; touch-action: none; }
         #app-container { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
 
-        /* Map Canvas */
         #map-viewport { position: absolute; inset: 0; z-index: 1; cursor: grab; background: radial-gradient(circle at 50% 45%, #FFFBF5 0%, #F6EDE0 100%); }
         #map-viewport:active { cursor: grabbing; }
         #map-canvas { display: block; width: 100%; height: 100%; }
 
-        /* Top Search & Filter Bar (NU Map Style) */
         .top-navbar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 100; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
         .search-container { background: #FFFFFF; border-radius: 28px; padding: 7px 10px 7px 14px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px rgba(130, 90, 50, 0.12); pointer-events: auto; border: 1.5px solid #EFE2D3; }
         .search-icon { font-size: 15px; color: #9E8A78; }
@@ -23,18 +21,15 @@
         .search-input::placeholder { color: #9E8A78; }
         .brand-badge { background: #FFF0E0; color: #E86A17; border: 1px solid #FFD6B3; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 16px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 
-        /* Filter Chips (2-row wrap or smooth scroll) */
         .filter-container { display: flex; flex-wrap: wrap; gap: 7px; pointer-events: auto; }
         .chip { background: #FFFFFF; padding: 6px 14px; border-radius: 20px; border: 1.5px solid #EAD8C5; font-size: 12.5px; font-weight: 500; color: #3D2C1E; cursor: pointer; box-shadow: 0 2px 6px rgba(130, 90, 50, 0.06); display: inline-flex; align-items: center; gap: 5px; transition: all 0.18s ease; }
         .chip.active { background: linear-gradient(180deg, #FF8E3C 0%, #F26D16 100%); color: #FFFFFF; border-color: #E5600B; box-shadow: 0 4px 10px rgba(242, 109, 22, 0.3); }
 
-        /* Floating Controls Right */
         .floating-controls { position: absolute; top: 150px; right: 12px; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 14px; box-shadow: 0 4px 14px rgba(130, 90, 50, 0.14); z-index: 100; pointer-events: auto; border: 1.5px solid #EAD8C5; overflow: hidden; }
         .control-btn { width: 40px; height: 40px; background: transparent; border: none; border-bottom: 1px solid #F2E6D8; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #4A3828; font-size: 16px; font-weight: 600; transition: background 0.15s; }
         .control-btn:last-child { border-bottom: none; }
         .control-btn:active { background: #FFF2E6; }
 
-        /* Floating Building Labels */
         #labels-layer { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
         .building-label { position: absolute; background: rgba(255, 253, 250, 0.96); border: 1.5px solid #E8D5C0; padding: 5px 10px; border-radius: 12px; font-size: 11px; line-height: 1.25; box-shadow: 0 4px 12px rgba(110, 75, 40, 0.15); transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; text-align: center; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; user-select: none; min-width: 96px; }
         .building-label .b-name { font-weight: 600; color: #2D2016; display: block; font-size: 11.5px; }
@@ -45,7 +40,6 @@
         .dot.yellow { background: #F5B400; }
         .dot.red { background: #E84838; }
 
-        /* Selected Location Action Card */
         .info-card { position: absolute; bottom: 72px; left: 12px; right: 12px; background: #FFFFFF; border-radius: 18px; padding: 14px 16px; box-shadow: 0 8px 24px rgba(110, 75, 40, 0.16); z-index: 100; display: none; animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); border: 1.5px solid #EAD8C5; pointer-events: auto; }
         @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -59,7 +53,6 @@
         .nav-btn { background: linear-gradient(180deg, #FF8E3C 0%, #F26D16 100%); color: #FFFFFF; border: none; width: 100%; padding: 11px; border-radius: 12px; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; text-decoration: none; box-shadow: 0 4px 12px rgba(242, 109, 22, 0.28); }
         .nav-btn:active { transform: scale(0.99); }
 
-        /* Bottom Sheet */
         .bottom-sheet { position: absolute; bottom: 12px; left: 12px; right: 12px; background: #FFFDF9; border-radius: 16px; box-shadow: 0 4px 18px rgba(110, 75, 40, 0.12); z-index: 100; pointer-events: auto; border: 1.5px solid #EAD8C5; }
         .sheet-toggle { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; font-size: 13.5px; color: #2D2016; }
         .sheet-toggle-left { display: flex; align-items: center; gap: 8px; }
@@ -123,7 +116,7 @@
             </div>
             <button class="close-card-btn" onclick="selectLocation('all')">✕</button>
         </div>
-        <a href="#" class="nav-btn" id="card-nav-btn" target="_blank">🧭 นำทางด้วย Google Maps</a>
+        <a href="#" class="nav-btn" id="card-nav-btn" target="_blank" rel="noopener noreferrer">🧭 นำทางด้วย Google Maps</a>
     </div>
 
     <div class="bottom-sheet" id="bottom-sheet">
@@ -139,21 +132,15 @@
 </div>
 
 <script>
-    // พิกัดและข้อมูลทั้ง 6 จุดตามภาพสเก็ตช์ (ไม่มีประตู ถนน ต้นไม้)
     const parkingData = [
-        { id: 1, name: "สำนักหอสมุด", fullName: "สำนักหอสมุด", sub: "หน้า-ข้างหอสมุดกลาง", vacant: 38, total: 60, parked: 22, percent: 37, status: "ว่างมาก", statusClass: "green", lat: 16.7438, lng: 100.1948, x: -18, y: 12, arch: "library", labelOffsetY: -46 },
-        { id: 2, name: "มนุษยศาสตร์", fullName: "คณะมนุษยศาสตร์", sub: "ข้างตึกคณะมนุษยศาสตร์", vacant: 28, total: 50, parked: 22, percent: 44, status: "ว่างมาก", statusClass: "green", lat: 16.7429, lng: 100.1924, x: 75, y: 105, arch: "courtyard", labelOffsetY: -44 },
-        { id: 3, name: "ตึกปราบไตรจักร", fullName: "ตึกปราบไตรจักร", sub: "ข้างตึกปราบไตรจักร 1-2", vacant: 25, total: 60, parked: 35, percent: 58, status: "ปานกลาง", statusClass: "yellow", lat: 16.7435, lng: 100.1912, x: 145, y: 38, arch: "twin", labelOffsetY: -48 },
-        { id: 4, name: "ศึกษาศาสตร์", fullName: "คณะศึกษาศาสตร์", sub: "หน้า-ข้างคณะศึกษาศาสตร์", vacant: 22, total: 50, parked: 28, percent: 56, status: "ปานกลาง", statusClass: "yellow", lat: 16.7458, lng: 100.1904, x: 105, y: -25, arch: "pediment", labelOffsetY: -44 },
-        { id: 5, name: "วิศวกรรมศาสตร์", fullName: "คณะวิศวกรรมศาสตร์", sub: "ตึก EE / ตึก EN", vacant: 14, total: 60, parked: 46, percent: 77, status: "ว่างมาก", statusClass: "green", lat: 16.7478, lng: 100.1921, x: -115, y: -32, arch: "eng_l", labelOffsetY: -52 },
-        { id: 6, name: "วิทยาศาสตร์", fullName: "คณะวิทยาศาสตร์", sub: "หน้า-ข้างตึกคณะวิทยาศาสตร์", vacant: 8, total: 60, parked: 52, percent: 87, status: "หนาแน่น", statusClass: "red", lat: 16.7469, lng: 100.1956, x: -12, y: -102, arch: "science_wing", labelOffsetY: -52 }
+        { id: 1, name: "สำนักหอสมุด", fullName: "สำนักหอสมุด", sub: "หน้า-ข้างหอสมุดกลาง", vacant: 38, total: 60, parked: 22, percent: 37, status: "ว่างมาก", statusClass: "green", mapsUrl: "https://maps.app.goo.gl/h1dDdr2qBFExCGMc7", x: -18, y: 12, arch: "library", labelOffsetY: -46 },
+        { id: 2, name: "มนุษยศาสตร์", fullName: "คณะมนุษยศาสตร์", sub: "ข้างตึกคณะมนุษยศาสตร์", vacant: 28, total: 50, parked: 22, percent: 44, status: "ว่างมาก", statusClass: "green", mapsUrl: "https://maps.app.goo.gl/xXfFcmy2o5ucGqVy5", x: 75, y: 105, arch: "courtyard", labelOffsetY: -44 },
+        { id: 3, name: "ตึกปราบไตรจักร", fullName: "ตึกปราบไตรจักร", sub: "ข้างตึกปราบไตรจักร 1-2", vacant: 25, total: 60, parked: 35, percent: 58, status: "ปานกลาง", statusClass: "yellow", mapsUrl: "https://maps.app.goo.gl/cDuLhCVeaPgxHSHDA", x: 145, y: 38, arch: "twin", labelOffsetY: -48 },
+        { id: 4, name: "ศึกษาศาสตร์", fullName: "คณะศึกษาศาสตร์", sub: "หน้า-ข้างคณะศึกษาศาสตร์", vacant: 22, total: 50, parked: 28, percent: 56, status: "ปานกลาง", statusClass: "yellow", mapsUrl: "https://maps.app.goo.gl/vQMQrXBwHHk4cxEcA", x: 105, y: -25, arch: "pediment", labelOffsetY: -44 },
+        { id: 5, name: "วิศวกรรมศาสตร์", fullName: "คณะวิศวกรรมศาสตร์", sub: "ตึก EE / ตึก EN", vacant: 14, total: 60, parked: 46, percent: 77, status: "ว่างมาก", statusClass: "green", mapsUrl: "https://maps.app.goo.gl/yEpTV2L6Em5kv9oH8", x: -115, y: -32, arch: "eng_l", labelOffsetY: -52 },
+        { id: 6, name: "วิทยาศาสตร์", fullName: "คณะวิทยาศาสตร์", sub: "หน้า-ข้างตึกคณะวิทยาศาสตร์", vacant: 8, total: 60, parked: 52, percent: 87, status: "หนาแน่น", statusClass: "red", mapsUrl: "https://maps.app.goo.gl/PRHMnsTzzzHqd9cu9", x: -12, y: -102, arch: "science_wing", labelOffsetY: -52 }
     ];
 
-    function getNavUrl(lat, lng) {
-        return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
-    }
-
-    // สร้างรายการในแถบด้านล่าง
     const sheetContent = document.getElementById('sheet-content');
     parkingData.forEach(p => {
         const item = document.createElement('div');
@@ -166,7 +153,7 @@
             </div>
             <div class="item-right">
                 <span class="item-badge ${p.statusClass}">ว่าง ${p.vacant} คัน</span>
-                <a href="${getNavUrl(p.lat, p.lng)}" class="nav-icon-btn" target="_blank" onclick="event.stopPropagation();">🧭</a>
+                <a href="${p.mapsUrl}" class="nav-icon-btn" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();">🧭</a>
             </div>
         `;
         sheetContent.appendChild(item);
@@ -205,7 +192,6 @@
     }
     window.addEventListener('resize', resizeCanvas);
 
-    // ขอบเขตเกาะฐานแผนที่ตามภาพสเก็ตช์
     const islandPoints = [
         {x: -195, y: -50}, {x: -135, y: -138}, {x: -25, y: -162},
         {x: 68, y: -130}, {x: 145, y: -68}, {x: 205, y: -22},
@@ -213,12 +199,10 @@
         {x: -42, y: 148}, {x: -132, y: 88}, {x: -195, y: 12}
     ];
 
-    // ฟังก์ชันวาดกล่อง Isometric 3D พร้อมหน้าต่างและสันหลังคา
     function drawIsoBox(cx, cy, w, d, h, colors) {
         const hw = w * 0.5;
         const hd = d * 0.32;
 
-        // เงาใต้ฐานอาคาร
         ctx.fillStyle = 'rgba(155, 120, 88, 0.16)';
         ctx.beginPath();
         ctx.moveTo(cx - hw - 3, cy + 3);
@@ -228,7 +212,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // ผนังฝั่งซ้าย
         ctx.fillStyle = colors.left || '#F6E8D8';
         ctx.strokeStyle = '#8C5B3C';
         ctx.lineWidth = 1.1;
@@ -241,7 +224,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // ผนังฝั่งขวา
         ctx.fillStyle = colors.right || '#E5CCB4';
         ctx.beginPath();
         ctx.moveTo(cx, cy + hd);
@@ -252,7 +234,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // หลังคาด้านบน
         ctx.fillStyle = colors.roof || '#DF7A44';
         ctx.beginPath();
         ctx.moveTo(cx - hw - 1.5, cy - h);
@@ -263,7 +244,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // ขอบหลังคาครีมด้านใน
         ctx.strokeStyle = '#FFF7EE';
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -274,7 +254,6 @@
         ctx.closePath();
         ctx.stroke();
 
-        // วาดหน้าต่างเรียงแถวบนผนังซ้ายและขวา
         const rows = Math.max(1, Math.floor(h / 10));
         const cols = Math.max(2, Math.floor(hw / 9));
         ctx.fillStyle = colors.win || '#9EC4D4';
@@ -282,12 +261,10 @@
             const ry = -h + 4 + r * 8;
             for (let c = 0; c < cols; c++) {
                 const t = (c + 0.5) / cols;
-                // หน้าต่างฝั่งซ้าย
                 const lx = cx - hw * (1 - t);
                 const ly = cy + hd * t + ry;
                 ctx.fillRect(lx - 1.5, ly, 3, 4.5);
 
-                // หน้าต่างฝั่งขวา
                 const rx = cx + hw * t;
                 const ry2 = cy + hd * (1 - t) + ry;
                 ctx.fillRect(rx - 1.5, ry2, 3, 4.5);
@@ -295,7 +272,6 @@
         }
     }
 
-    // วาดอาคารแยกตามเอกลักษณ์ของแต่ละคณะ
     function drawCustomBuilding(p, px, py) {
         const pal = {
             left: '#F9ECE0',
@@ -305,49 +281,39 @@
         };
 
         if (p.arch === 'twin') {
-            // ตึกปราบไตรจักร: อาคารคู่ขนาน + สะพานลอยเชื่อม
             drawIsoBox(px - 14, py - 6, 30, 22, 24, pal);
-            // สะพานเชื่อม (Skybridge)
             drawIsoBox(px + 2, py - 1, 14, 8, 9, { left: '#DCECF2', right: '#B8D4E0', roof: '#FFF8F0', win: '#7FAAC0' });
             drawIsoBox(px + 16, py + 7, 30, 22, 24, pal);
         } else if (p.arch === 'eng_l') {
-            // วิศวกรรมศาสตร์: กลุ่มอาคารรูปตัว L ใหญ่
             drawIsoBox(px - 10, py - 10, 38, 22, 25, pal);
             drawIsoBox(px + 14, py + 2, 26, 26, 23, pal);
             drawIsoBox(px - 18, py + 8, 24, 22, 20, pal);
         } else if (p.arch === 'library') {
-            // สำนักหอสมุด: อาคารเล่นระดับพร้อมโถงกระจกกลาง
             drawIsoBox(px, py, 44, 34, 22, { ...pal, roof: '#EFE0CE' });
             drawIsoBox(px, py - 14, 22, 18, 12, { left: '#D4E8F0', right: '#B2D2E0', roof: '#98C1D4', win: '#7CA8BD' });
         } else if (p.arch === 'courtyard') {
-            // มนุษยศาสตร์: อาคารล้อมคอร์ทยาร์ดรูปตัว U
             drawIsoBox(px - 8, py - 10, 38, 18, 22, pal);
             drawIsoBox(px - 18, py + 4, 22, 28, 21, pal);
             drawIsoBox(px + 12, py + 4, 22, 28, 21, pal);
         } else if (p.arch === 'pediment') {
-            // ศึกษาศาสตร์: อาคารเรียนพร้อมมุขจั่วด้านหน้า
             drawIsoBox(px, py, 36, 26, 22, pal);
             drawIsoBox(px - 6, py + 8, 16, 12, 17, { ...pal, roof: '#E68A55' });
         } else if (p.arch === 'science_wing') {
-            // วิทยาศาสตร์: อาคารปีกคู่โทนส้มอิฐ
             drawIsoBox(px - 12, py - 4, 34, 24, 24, { ...pal, roof: '#D86B34' });
             drawIsoBox(px + 14, py + 4, 32, 22, 22, { ...pal, roof: '#E27D46' });
         }
     }
 
-    // วาดน้องช้างมาสคอตใส่หมวกกันน็อกสีส้มขี่สกู๊ตเตอร์ (ไม่มีกล่องส่งของ)
     function drawScooterElephant(x, y, s = 1) {
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(s, s);
 
-        // เงาใต้ล้อรถ
         ctx.fillStyle = 'rgba(130, 95, 65, 0.22)';
         ctx.beginPath();
         ctx.ellipse(0, 26, 24, 7, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // ล้อหน้าและล้อหลัง
         ctx.fillStyle = '#4A3B32';
         ctx.beginPath(); ctx.arc(-13, 21, 6.5, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(14, 20, 6.5, 0, Math.PI * 2); ctx.fill();
@@ -355,7 +321,6 @@
         ctx.beginPath(); ctx.arc(-13, 21, 2.5, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(14, 20, 2.5, 0, Math.PI * 2); ctx.fill();
 
-        // ตัวรถสกู๊ตเตอร์สีส้ม (ไม่มีกล่องด้านหลัง)
         ctx.fillStyle = '#F27420';
         ctx.strokeStyle = '#6E4226';
         ctx.lineWidth = 1.4;
@@ -364,7 +329,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // คอแฮนด์สกู๊ตเตอร์ + ไฟหน้ากลม
         ctx.beginPath();
         ctx.roundRect(7, -4, 8, 17, 4);
         ctx.fill();
@@ -372,14 +336,12 @@
         ctx.fillStyle = '#FFF7D6';
         ctx.beginPath(); ctx.arc(16, 1, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // ลำตัวน้องช้าง
         ctx.fillStyle = '#C7C3BE';
         ctx.beginPath();
         ctx.ellipse(-3, 4, 10, 11, -0.1, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // หูช้างใหญ่ด้านซ้าย
         ctx.fillStyle = '#C7C3BE';
         ctx.beginPath();
         ctx.ellipse(-14, -13, 7, 9, -0.25, 0, Math.PI * 2);
@@ -390,31 +352,26 @@
         ctx.ellipse(-14, -13, 4, 6, -0.25, 0, Math.PI * 2);
         ctx.fill();
 
-        // หัวน้องช้าง
         ctx.fillStyle = '#CFCBC6';
         ctx.beginPath();
         ctx.arc(-1, -14, 11.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // หมวกกันน็อกสีส้มคาดแถบขาว
         ctx.fillStyle = '#F27420';
         ctx.beginPath();
         ctx.arc(-1, -16, 12.2, Math.PI * 0.95, Math.PI * 2.08);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        // แถบขาวบนหมวก
         ctx.fillStyle = '#FFFDF9';
         ctx.fillRect(-3, -27.5, 4.5, 9);
 
-        // ตา แก้มชมพู และงวงชูขึ้นน่ารัก
         ctx.fillStyle = '#2D2016';
         ctx.beginPath(); ctx.arc(4, -14, 1.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#F59E9E';
         ctx.beginPath(); ctx.arc(2, -10.5, 2.3, 0, Math.PI * 2); ctx.fill();
 
-        // งวงช้าง
         ctx.strokeStyle = '#6E4226';
         ctx.lineWidth = 4.5;
         ctx.lineCap = 'round';
@@ -429,7 +386,6 @@
         ctx.restore();
     }
 
-    // วาดน้องช้างตัวเล็กยืนโบกมือหน้าสำนักหอสมุด
     function drawStandingElephant(x, y, s = 1) {
         ctx.save();
         ctx.translate(x, y);
@@ -438,22 +394,18 @@
         ctx.fillStyle = 'rgba(130, 95, 65, 0.2)';
         ctx.beginPath(); ctx.ellipse(0, 14, 12, 4, 0, 0, Math.PI * 2); ctx.fill();
 
-        // ตัวและขา
         ctx.fillStyle = '#C7C3BE';
         ctx.strokeStyle = '#6E4226';
         ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.roundRect(-7, 0, 14, 13, 5); ctx.fill(); ctx.stroke();
 
-        // หูสองข้าง
         ctx.beginPath(); ctx.ellipse(-10, -8, 4.5, 6, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(10, -8, 4.5, 6, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // หัว + หมวกกันน็อกส้ม
         ctx.beginPath(); ctx.arc(0, -8, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#F27420';
         ctx.beginPath(); ctx.arc(0, -9.5, 9, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        // ตาและงวง
         ctx.fillStyle = '#2D2016';
         ctx.beginPath(); ctx.arc(-3, -8, 1.1, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(3, -8, 1.1, 0, Math.PI * 2); ctx.fill();
@@ -483,7 +435,6 @@
             return { x: rx, y: ry };
         }
 
-        // 1. วาดฐานเกาะ ม.นเรศวร แบบมีมิติหนา 3D (ไม่มีถนน ประตู ต้นไม้)
         ctx.save();
         ctx.translate(0, 12);
         ctx.fillStyle = '#D9C2A7';
@@ -496,7 +447,6 @@
         ctx.fill();
         ctx.restore();
 
-        // พื้นเกาะด้านบน
         ctx.fillStyle = '#F3E5D3';
         ctx.strokeStyle = '#C9AE90';
         ctx.lineWidth = 2.5;
@@ -509,7 +459,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // เส้นขอบด้านในสีครีมอ่อน
         ctx.save();
         ctx.scale(0.95, 0.95);
         ctx.strokeStyle = 'rgba(255, 250, 242, 0.75)';
@@ -517,7 +466,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // 2. เรียงลำดับอาคารจากหลังไปหน้า (Painter's Algorithm)
         const sortedBuildings = parkingData.map(p => {
             const proj = project({ x: p.x, y: p.y });
             return { ...p, proj };
@@ -528,7 +476,6 @@
         sortedBuildings.forEach(p => {
             const isSelected = selectedId == p.id;
 
-            // วงลานจอดรถใต้ตัวอาคาร
             const ringColor = p.statusClass === 'green' ? 'rgba(30, 185, 104, 0.22)' :
                               p.statusClass === 'yellow' ? 'rgba(245, 180, 0, 0.24)' : 'rgba(232, 72, 56, 0.22)';
             const strokeColor = p.statusClass === 'green' ? '#1EB968' :
@@ -542,10 +489,8 @@
             ctx.fill();
             ctx.stroke();
 
-            // วาดโมเดลอาคาร 3D
             drawCustomBuilding(p, p.proj.x, p.proj.y);
 
-            // ป้ายชื่อคณะ + จำนวนว่างลอยเหนืออาคาร
             const screenX = w / 2 + panX + p.proj.x * scale;
             const screenY = h / 2 + panY + (p.proj.y + p.labelOffsetY) * scale;
 
@@ -564,7 +509,6 @@
             labelsLayer.appendChild(label);
         });
 
-        // 3. วาดน้องช้างมาสคอต 2 ตัว
         const mascotLibraryPos = project({ x: 8, y: 42 });
         drawStandingElephant(mascotLibraryPos.x, mascotLibraryPos.y, 0.95);
 
@@ -593,7 +537,7 @@
                 badge.className = `status-pill ${p.statusClass}`;
                 badge.innerHTML = `<span class="dot ${p.statusClass}"></span> ${p.status}`;
 
-                document.getElementById('card-nav-btn').href = getNavUrl(p.lat, p.lng);
+                document.getElementById('card-nav-btn').href = p.mapsUrl;
                 infoCard.style.display = 'block';
 
                 const cos = Math.cos(rotation);
@@ -648,7 +592,6 @@
         drawMap();
     };
 
-    // รองรับการลากหมุน / เลื่อน / จีบนิ้วซูมบนมือถือและคอม
     const viewport = document.getElementById('map-viewport');
     let activePointers = new Map();
 
