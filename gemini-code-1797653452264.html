@@ -130,7 +130,7 @@
     <div id="loader">
         <div class="spinner"></div>
         <div class="loading-text">กำลังโหลดโมเดล ม.นเรศวร...</div>
-        <div class="loading-sub">จำลองผังมหาวิทยาลัยจริงแบบ 3D</div>
+        <div class="loading-sub">ปรับพิกัดตามผังมหาวิทยาลัยจริงแบบ 3D</div>
     </div>
 </div>
 
@@ -138,10 +138,10 @@
     const parkingData = [
         { id: 1, name: "สำนักหอสมุด (ห้องสมุด มน.)", sub: "หน้า-ข้างหอสมุดกลาง", vacant: 38, total: 60, parked: 22, percent: 37, status: "ว่างมาก", statusClass: "green", lat: 16.7438, lng: 100.1948, pos3d: { x: 14, y: 0.5, z: 2 }, color: 0x00c853 },
         { id: 2, name: "มนุษยศาสตร์", sub: "ข้างตึกมนุษย์", vacant: 28, total: 50, parked: 22, percent: 44, status: "ว่างมาก", statusClass: "green", lat: 16.7429, lng: 100.1924, pos3d: { x: -8, y: 0.5, z: -2 }, color: 0x00c853 },
-        { id: 3, name: "ตึกปราบไตรจักร", sub: "ข้างตึกปราบไตรจักร 1-2", vacant: 25, total: 60, parked: 35, percent: 58, status: "ปานกลาง", statusClass: "yellow", lat: 16.7435, lng: 100.1912, pos3d: { x: -14, y: 0.5, z: 8 }, color: 0xffb300 },
-        { id: 4, name: "ศึกษาศาสตร์", sub: "หน้า-ข้างคณะศึกษาศาสตร์", vacant: 22, total: 50, parked: 28, percent: 56, status: "ปานกลาง", statusClass: "yellow", lat: 16.7458, lng: 100.1904, pos3d: { x: -16, y: 0.5, z: -14 }, color: 0xffb300 },
-        { id: 5, name: "วิศวกรรมศาสตร์", sub: "ตึก EE / ตึก EN", vacant: 14, total: 60, parked: 46, percent: 77, status: "ปานกลาง", statusClass: "yellow", lat: 16.7478, lng: 100.1921, pos3d: { x: -10, y: 0.5, z: -26 }, color: 0xffb300 },
-        { id: 6, name: "วิทยาศาสตร์", sub: "หน้า-ข้างตึกคณะวิทยาศาสตร์", vacant: 8, total: 60, parked: 52, percent: 87, status: "เต็ม / หนาแน่น", statusClass: "red", lat: 16.7469, lng: 100.1956, pos3d: { x: 12, y: 0.5, z: -20 }, color: 0xff3d00 }
+        { id: 3, name: "ตึกปราบไตรจักร", sub: "ข้างตึกปราบไตรจักร 1-2", vacant: 25, total: 60, parked: 35, percent: 58, status: "ปานกลาง", statusClass: "yellow", lat: 16.7435, lng: 100.1912, pos3d: { x: -15, y: 0.5, z: 12 }, color: 0xffb300 },
+        { id: 4, name: "ศึกษาศาสตร์", sub: "หน้า-ข้างคณะศึกษาศาสตร์", vacant: 22, total: 50, parked: 28, percent: 56, status: "ปานกลาง", statusClass: "yellow", lat: 16.7458, lng: 100.1904, pos3d: { x: -18, y: 0.5, z: -10 }, color: 0xffb300 },
+        { id: 5, name: "วิศวกรรมศาสตร์", sub: "ตึก EE / ตึก EN", vacant: 14, total: 60, parked: 46, percent: 77, status: "ปานกลาง", statusClass: "yellow", lat: 16.7478, lng: 100.1921, pos3d: { x: -11, y: 0.5, z: -24 }, color: 0xffb300 },
+        { id: 6, name: "วิทยาศาสตร์", sub: "หน้า-ข้างตึกคณะวิทยาศาสตร์", vacant: 8, total: 60, parked: 52, percent: 87, status: "เต็ม / หนาแน่น", statusClass: "red", lat: 16.7469, lng: 100.1956, pos3d: { x: 12, y: 0.5, z: -18 }, color: 0xff3d00 }
     ];
 
     function getNavUrl(lat, lng) { return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`; }
@@ -200,122 +200,116 @@
         sun.position.set(30, 55, 20);
         scene.add(sun);
 
-        // Ground: NU Real boundaries
+        // Ground: Real NU campus boundaries
         const ground = new THREE.Mesh(new THREE.PlaneGeometry(130, 130), new THREE.MeshStandardMaterial({ color: 0xeddcc5, roughness: 0.9 }));
         ground.rotation.x = -Math.PI / 2;
         scene.add(ground);
 
-        // Main Highway (ถนนพิษณุโลก-นครสวรรค์ AH2) at the bottom
+        // Highway at the bottom (ถนนพิษณุโลก-นครสวรรค์ AH2)
         const highway = new THREE.Mesh(new THREE.PlaneGeometry(130, 8), new THREE.MeshStandardMaterial({ color: 0xcca885 }));
         highway.rotation.x = -Math.PI / 2;
         highway.position.set(0, 0.02, 42);
         scene.add(highway);
 
-        // Main Entrance Gate 1 (ประตู 1) & Gate 2
+        // ประตู 1 (Main Entrance Gate 1)
         const gate1 = new THREE.Mesh(new THREE.BoxGeometry(10, 2.5, 2), new THREE.MeshStandardMaterial({ color: 0xdf8540 }));
         gate1.position.set(-2, 1.25, 36);
         scene.add(gate1);
+
+        // ประตู 2 (Gate 2)
         const gate2 = new THREE.Mesh(new THREE.BoxGeometry(6, 2, 2), new THREE.MeshStandardMaterial({ color: 0xdf8540 }));
         gate2.position.set(22, 1, 36);
         scene.add(gate2);
 
-        // Main Entrance Boulevard to Central Roundabout
-        const mainAvenue = new THREE.Mesh(new THREE.PlaneGeometry(6, 18), new THREE.MeshStandardMaterial({ color: 0xd8bf9c }));
-        mainAvenue.rotation.x = -Math.PI / 2;
-        mainAvenue.position.set(-2, 0.03, 27);
-        scene.add(mainAvenue);
+        // ลานสมเด็จพระนเรศวรมหาราช (ลานสมเด็จฯ) อยู่ด้านหน้าติดประตู 1 (ทิศใต้)
+        const monumentPlaza = new THREE.Mesh(new THREE.CylinderGeometry(7, 7.5, 0.5, 32), new THREE.MeshStandardMaterial({ color: 0xcfbca2 }));
+        monumentPlaza.position.set(-2, 0.25, 27);
+        scene.add(monumentPlaza);
 
-        // Central King Naresuan Monument Roundabout (ลานสมเด็จฯ)
-        const centralPlaza = new THREE.Mesh(new THREE.CylinderGeometry(8, 8.5, 0.5, 32), new THREE.MeshStandardMaterial({ color: 0xcfbca2 }));
-        centralPlaza.position.set(-2, 0.25, 12);
-        scene.add(centralPlaza);
-
-        // King Naresuan Statue Pedestal
+        // พระบรมราชานุสาวรีย์ฯ (Statue Pedestal)
         const statue = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 2.5, 16), new THREE.MeshStandardMaterial({ color: 0x4a3a2a }));
-        statue.position.set(-2, 1.5, 12);
+        statue.position.set(-2, 1.5, 27);
         scene.add(statue);
 
-        // Inner circular loop road
-        const ringRoad = new THREE.Mesh(new THREE.RingGeometry(14, 17, 48), new THREE.MeshStandardMaterial({ color: 0xd5be9e }));
-        ringRoad.rotation.x = -Math.PI / 2;
-        ringRoad.position.set(-2, 0.04, 12);
-        scene.add(ringRoad);
+        // ลานน้ำพุและสระน้ำด้านหน้าลานสมเด็จฯ
+        const frontPond = new THREE.Mesh(new THREE.BoxGeometry(18, 0.1, 8), new THREE.MeshStandardMaterial({ color: 0x76a9cc, roughness: 0.3 }));
+        frontPond.position.set(-2, 0.05, 19);
+        scene.add(frontPond);
 
-        // Central Ponds & Moat
-        const ponds = [
-            { x: -2, z: 23, r: 4.5 },
-            { x: -12, z: 12, r: 3.5 },
-            { x: 8, z: 12, r: 3.5 },
-            { x: -2, z: 2, r: 4 }
-        ];
-        ponds.forEach(p => {
-            const water = new THREE.Mesh(new THREE.CircleGeometry(p.r, 24), new THREE.MeshStandardMaterial({ color: 0x76a9cc, roughness: 0.3 }));
-            water.rotation.x = -Math.PI / 2;
-            water.position.set(p.x, 0.05, p.z);
-            scene.add(water);
-        });
-
-        // Large Retention Pond (สระแก้มลิง สระหนองอ้อ) at the very top (North)
-        const retentionLake = new THREE.Mesh(new THREE.BoxGeometry(38, 0.1, 14), new THREE.MeshStandardMaterial({ color: 0x679cb8, roughness: 0.3 }));
-        retentionLake.position.set(2, 0.05, -44);
-        scene.add(retentionLake);
-
-        // Real Buildings on Campus:
-        // NU Hospital & Medicine (Bottom Right)
+        // โรงพยาบาล ม.นเรศวร (มุมขวาล่าง ใกล้ประตู 2)
         const hospital = new THREE.Mesh(new THREE.BoxGeometry(14, 6, 12), new THREE.MeshStandardMaterial({ color: 0xd2a475 }));
         hospital.position.set(24, 3, 26);
         scene.add(hospital);
 
-        // ตึกปราบไตรจักร 1-2 (Bottom Left / West of central plaza)
+        // ตึกปราบไตรจักร 1-2 (โซนกลางล่าง เยื้องไปฝั่งซ้าย ถัดจากลานด้านหน้า)
         const prab1 = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 7), new THREE.MeshStandardMaterial({ color: 0xdf7030 }));
-        prab1.position.set(-14, 2, 9);
+        prab1.position.set(-15, 2, 12);
         scene.add(prab1);
         const prab2 = new THREE.Mesh(new THREE.BoxGeometry(8, 4, 6), new THREE.MeshStandardMaterial({ color: 0xdf7030 }));
-        prab2.position.set(-14, 2, 4);
+        prab2.position.set(-15, 2, 6);
         scene.add(prab2);
 
-        // สำนักหอสมุด & อาคารเรียนรวม QS (Lower Right / East)
+        // สำนักหอสมุด & อาคารเฉลิมพระเกียรติฯ QS (โซนกลางล่าง ฝั่งขวา)
         const library = new THREE.Mesh(new THREE.BoxGeometry(12, 4.5, 9), new THREE.MeshStandardMaterial({ color: 0xe08445 }));
-        library.position.set(14, 2.25, 5);
+        library.position.set(14, 2.25, 2);
         scene.add(library);
 
-        // คณะมนุษยศาสตร์ (Middle Left)
+        // คณะมนุษยศาสตร์ (กลาง-ซ้าย)
         const humanities = new THREE.Mesh(new THREE.BoxGeometry(10, 3.5, 8), new THREE.MeshStandardMaterial({ color: 0xd0753d }));
-        humanities.position.set(-10, 1.75, -2);
+        humanities.position.set(-8, 1.75, -2);
         scene.add(humanities);
 
-        // คณะศึกษาศาสตร์ (Upper Middle Left)
+        // คณะศึกษาศาสตร์ (กลาง-ค่อนไปบนซ้าย)
         const education = new THREE.Mesh(new THREE.BoxGeometry(11, 3.5, 7), new THREE.MeshStandardMaterial({ color: 0xd87b40 }));
-        education.position.set(-16, 1.75, -12);
+        education.position.set(-18, 1.75, -10);
         scene.add(education);
 
-        // คณะวิศวกรรมศาสตร์ (ตึก EE / EN - Upper Left / Northwest)
+        // คณะวิศวกรรมศาสตร์ (ตึก EE / EN - ทิศตะวันตกเฉียงเหนือ / บนซ้าย)
         const engEE = new THREE.Mesh(new THREE.BoxGeometry(10, 4.5, 7), new THREE.MeshStandardMaterial({ color: 0xc86428 }));
-        engEE.position.set(-12, 2.25, -24);
+        engEE.position.set(-11, 2.25, -24);
         scene.add(engEE);
         const engEN = new THREE.Mesh(new THREE.BoxGeometry(9, 4.5, 6), new THREE.MeshStandardMaterial({ color: 0xc86428 }));
-        engEN.position.set(-8, 2.25, -29);
+        engEN.position.set(-7, 2.25, -29);
         scene.add(engEN);
 
-        // คณะวิทยาศาสตร์ (ตึก SC - Upper Right / Northeast)
+        // คณะวิทยาศาสตร์ (ตึก SC - ทิศตะวันออกเฉียงเหนือ / บนขวา)
         const science = new THREE.Mesh(new THREE.BoxGeometry(13, 4, 10), new THREE.MeshStandardMaterial({ color: 0xda8244 }));
         science.position.set(12, 2, -18);
         scene.add(science);
 
-        // Create 3D Parking Pads & Pins
+        // สระแก้มลิง สระหนองอ้อ (ด้านบนสุด / ทิศเหนือ)
+        const retentionLake = new THREE.Mesh(new THREE.BoxGeometry(38, 0.1, 14), new THREE.MeshStandardMaterial({ color: 0x679cb8, roughness: 0.3 }));
+        retentionLake.position.set(2, 0.05, -44);
+        scene.add(retentionLake);
+
+        // ถนนและวงเวียนภายใน
+        const roads = [
+            { w: 4, h: 45, x: -2, z: -5 }, // ถนนแกนกลาง
+            { w: 32, h: 3, x: 0, z: -10 }, // ถนนขวางกลาง
+            { w: 3, h: 50, x: -22, z: 0 }, // ถนนขอบซ้าย
+            { w: 3, h: 50, x: 26, z: 0 }   // ถนนขอบขวา
+        ];
+        roads.forEach(r => {
+            const rd = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.h), new THREE.MeshStandardMaterial({ color: 0xd5be9e }));
+            rd.rotation.x = -Math.PI / 2;
+            rd.position.set(r.x, 0.03, r.z);
+            scene.add(rd);
+        });
+
+        // สร้างป้ายและจุดจอด
         const labelsContainer = document.getElementById('labels-container');
         parkingData.forEach(p => {
-            // Parking Pad
+            // แผ่นพื้นจอดรถ
             const pad = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.4, 16), new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.6 }));
             pad.position.set(p.pos3d.x, 0.25, p.pos3d.z);
             scene.add(pad);
 
-            // Glowing Indicator Pin Sphere
+            // หมุดกลมลอยแสดงสถานะ
             const pin = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 16), new THREE.MeshStandardMaterial({ color: p.color, emissive: p.color, emissiveIntensity: 0.3 }));
             pin.position.set(p.pos3d.x, 3.5, p.pos3d.z);
             scene.add(pin);
 
-            // Create 2D DOM label floating above pin
+            // ป้ายข้อความ 2D
             const label = document.createElement('div');
             label.className = 'label-3d';
             const statusEmoji = p.statusClass === 'green' ? '🟢' : (p.statusClass === 'yellow' ? '🟡' : '🔴');
@@ -324,7 +318,7 @@
             labelElements.push({ element: label, pos: new THREE.Vector3(p.pos3d.x, 4.8, p.pos3d.z) });
         });
 
-        // Hide loader
+        // ซ่อน Loader
         setTimeout(() => {
             document.getElementById('loader').style.opacity = '0';
             setTimeout(() => document.getElementById('loader').style.display = 'none', 400);
