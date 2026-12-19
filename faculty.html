@@ -22,6 +22,9 @@
     .filter-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
     .filter-current { font-size: 0.88rem; color: var(--muted); }
     .filter-current strong { color: var(--primary); font-size: 0.95rem; }
+    .filter-actions { display: flex; align-items: center; gap: 6px; }
+    .back-btn { background: #F3F4F6; border: none; color: var(--text); padding: 6px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: none; }
+    .back-btn.show { display: inline-block; }
     .toggle-btn { background: var(--light); border: 1px solid #FED7AA; color: var(--primary); padding: 6px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #FFE2CC; }
     .filters.collapsed { display: none; }
@@ -31,14 +34,17 @@
 
     .sub-title { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin: 4px 0 10px; }
 
-    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border-left: 6px solid var(--primary); border-top: 1px solid #F1F3F5; border-right: 1px solid #F1F3F5; border-bottom: 1px solid #F1F3F5; }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border-left: 6px solid var(--primary); border-top: 1px solid #F1F3F5; border-right: 1px solid #F1F3F5; border-bottom: 1px solid #F1F3F5; transition: transform 0.15s, box-shadow 0.15s; }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(255, 107, 0, 0.1); border-color: #FED7AA; }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
     .area-title { font-weight: 700; font-size: 0.95rem; }
     .area-zone { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
     .badge { padding: 4px 12px; border-radius: 14px; font-size: 0.75rem; font-weight: 700; color: white; white-space: nowrap; }
     .bar-bg { background: #F1F3F5; height: 8px; border-radius: 4px; overflow: hidden; margin: 10px 0; }
     .bar-fill { height: 100%; border-radius: 4px; }
-    .card-footer { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+    .tap-hint { color: var(--primary); font-weight: 700; font-size: 0.78rem; }
 
     .nearby-section { background: var(--card); border-radius: 16px; padding: 16px; margin-top: 16px; box-shadow: 0 4px 12px rgba(255, 107, 0, 0.05); border: 1.5px solid #FED7AA; }
     .nearby-heading { font-size: 0.92rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
@@ -54,7 +60,7 @@
       <div class="mascot-box">🐘</div>
       <div class="header-text">
         <h1>2. ค้นหาที่จอดรถตามคณะ</h1>
-        <p>เช็กจุดจอดใกล้คณะและทางเลือกสำรองใน มน.</p>
+        <p>แตะที่คณะเพื่อดูรายละเอียดและพื้นที่จอดใกล้เคียง</p>
       </div>
     </div>
   </header>
@@ -62,8 +68,11 @@
   <div class="container">
     <div class="filter-box">
       <div class="filter-top" onclick="toggleFilters()">
-        <div class="filter-current">กำลังดู: <strong id="currentLabel">ทั้งหมด</strong></div>
-        <button type="button" class="toggle-btn" id="toggleBtn">เลือกคณะ ▾</button>
+        <div class="filter-current">กำลังดู: <strong id="currentLabel">ทั้งหมด (6 จุด)</strong></div>
+        <div class="filter-actions">
+          <button type="button" class="back-btn" id="backBtn" onclick="event.stopPropagation(); pickFaculty('all');">← ดูทุกคณะ</button>
+          <button type="button" class="toggle-btn" id="toggleBtn">เลือกคณะ ▾</button>
+        </div>
       </div>
       <div class="filters collapsed" id="filters"></div>
     </div>
@@ -195,18 +204,22 @@
 
       const activeItem = data.find(i => i.id === activeId);
       document.getElementById('currentLabel').textContent = activeItem ? activeItem.label : 'ทั้งหมด (6 จุด)';
+      document.getElementById('backBtn').classList.toggle('show', activeId !== 'all');
     }
 
     function pickFaculty(id) {
       show(id);
       toggleFilters(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderCard(title, zone, total, used) {
+    function renderCard(title, zone, total, used, clickId = null) {
       const free = total - used;
       const pct = Math.round((used / total) * 100);
       const st = getStatus(free, total);
-      return `<div class="card" style="border-left-color:${st[1]}">
+      const clickAttr = clickId ? `onclick="pickFaculty('${clickId}')"` : '';
+      const cls = clickId ? 'card clickable' : 'card';
+      return `<div class="${cls}" style="border-left-color:${st[1]}" ${clickAttr}>
         <div class="card-header">
           <div>
             <div class="area-title">${title}</div>
@@ -216,16 +229,10 @@
         </div>
         <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${st[1]}"></div></div>
         <div class="card-footer">
-          <span>ว่าง <strong>${free}</strong> คัน</span>
-          <span>${used}/${total} (${pct}%)</span>
+          <span>ว่าง <strong>${free}</strong> คัน (${used}/${total})</span>
+          ${clickId ? '<span class="tap-hint">ดูพื้นที่ใกล้เคียง ›</span>' : `<span>${pct}%</span>`}
         </div>
       </div>`;
-    }
-
-    function selectById(targetId) {
-      show(targetId);
-      toggleFilters(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function show(id) {
@@ -236,7 +243,7 @@
 
       if (id === 'all') {
         const sortedAll = [...data].sort(sortByFreeDesc);
-        listEl.innerHTML = sortedAll.map(i => renderCard(i.faculty, i.zone, i.total, i.used)).join('');
+        listEl.innerHTML = sortedAll.map(i => renderCard(i.faculty, i.zone, i.total, i.used, i.id)).join('');
         nearbyEl.innerHTML = '';
         return;
       }
@@ -260,7 +267,7 @@
         const nFree = n.total - n.used;
         const nPct = Math.round((n.used / n.total) * 100);
         const nSt = getStatus(nFree, n.total);
-        return `<div class="nearby-card" style="border-left-color:${nSt[1]}" onclick="selectById('${n.id}')">
+        return `<div class="nearby-card" style="border-left-color:${nSt[1]}" onclick="pickFaculty('${n.id}')">
           <div class="card-header">
             <div>
               <div class="area-title">${n.faculty}<span class="dist-tag">${item.dist}</span></div>
