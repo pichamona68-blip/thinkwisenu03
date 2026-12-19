@@ -69,6 +69,22 @@
         .item-badge.yellow { background: #FFF7DF; color: #A67400; }
         .item-badge.red { background: #FDECEB; color: #C22B1D; }
         .nav-icon-btn { width: 32px; height: 32px; background: #F26D16; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px; }
+
+        /* Guide / Tutorial Modal Style */
+        .guide-overlay { position: fixed; inset: 0; background: rgba(30, 20, 10, 0.55); backdrop-filter: blur(4px); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+        .guide-overlay.active { opacity: 1; pointer-events: auto; }
+        .guide-modal { background: #FFFFFF; border-radius: 20px; width: 100%; max-width: 350px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); overflow: hidden; animation: zoomIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1.5px solid #EAD8C5; }
+        @keyframes zoomIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .guide-header { background: linear-gradient(135deg, #FF8E3C 0%, #F26D16 100%); color: white; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .guide-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+        .guide-close { background: rgba(255,255,255,0.25); border: none; color: white; font-size: 14px; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .guide-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+        .guide-step { display: flex; gap: 12px; align-items: flex-start; }
+        .step-num { width: 24px; height: 24px; background: #FFF0E0; color: #F26D16; border-radius: 50%; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+        .step-text h4 { font-size: 13.5px; font-weight: 600; color: #2D2016; margin-bottom: 2px; }
+        .step-text p { font-size: 11.5px; color: #6B5746; line-height: 1.4; }
+        .guide-footer { padding: 12px 20px 18px 20px; text-align: center; }
+        .guide-btn { background: #F26D16; color: white; border: none; width: 100%; padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -93,6 +109,7 @@
     </div>
 
     <div class="floating-controls">
+        <button class="control-btn" id="btn-guide" title="วิธีดูแผนที่" style="color: #E86A17;">ℹ️</button>
         <button class="control-btn" id="btn-zoom-in" title="ซูมเข้า">＋</button>
         <button class="control-btn" id="btn-zoom-out" title="ซูมออก">－</button>
         <button class="control-btn" id="btn-reset" title="รีเซ็ตมุมมอง">↻</button>
@@ -131,6 +148,49 @@
     </div>
 </div>
 
+<!-- Guide Modal overlay -->
+<div class="guide-overlay" id="guide-overlay">
+    <div class="guide-modal">
+        <div class="guide-header">
+            <span class="guide-title">ℹ️ แนะนำวิธีดูและใช้งานแผนที่</span>
+            <button class="guide-close" id="guide-close">✕</button>
+        </div>
+        <div class="guide-body">
+            <div class="guide-step">
+                <div class="step-num">1</div>
+                <div class="step-text">
+                    <h4>หมุน / ซูมแผนที่ 3D</h4>
+                    <p>ใช้นิ้วลากเพื่อหมุนแผนที่ได้รอบ 360 องศา และจีบนิ้วเพื่อซูมเข้า-ออก หรือกดปุ่ม ＋ / － ด้านขวาเพื่อดูชัดๆ</p>
+                </div>
+            </div>
+            <div class="guide-step">
+                <div class="step-num">2</div>
+                <div class="step-text">
+                    <h4>เช็กที่จอดว่าง (แถบสี)</h4>
+                    <p>สังเกตสีของแต่ละจุดจอด: <span style="color:#1EB968;font-weight:600;">🟢 สีเขียว</span> ว่างมาก, <span style="color:#F5B400;font-weight:600;">🟡 สีเหลือง</span> ปานกลาง, <span style="color:#E84838;font-weight:600;">🔴 สีแดง</span> หนาแน่น/เต็ม</p>
+                </div>
+            </div>
+            <div class="guide-step">
+                <div class="step-num">3</div>
+                <div class="step-text">
+                    <h4>แตะเลือกคณะ / ค้นหา</h4>
+                    <p>แตะที่ตัวอาคาร, ป้ายชื่อ หรือพิมพ์ค้นหาด้านบน เพื่อล็อกเป้าหมายและดูความจุที่จอดรถของคณะนั้น</p>
+                </div>
+            </div>
+            <div class="guide-step">
+                <div class="step-num">4</div>
+                <div class="step-text">
+                    <h4>กดนำทาง (Google Maps)</h4>
+                    <p>แตะปุ่ม <span style="font-weight:600;color:#F26D16;">🧭 นำทางด้วย Google Maps</span> เพื่อเปิดแอปแผนที่นำทางไปยังโรงรถของคณะนั้นๆ ทันที</p>
+                </div>
+            </div>
+        </div>
+        <div class="guide-footer">
+            <button class="guide-btn" id="guide-ok-btn">เข้าใจแล้ว เริ่มใช้งานเลย</button>
+        </div>
+    </div>
+</div>
+
 <script>
     const parkingData = [
         { id: 1, name: "สำนักหอสมุด", fullName: "สำนักหอสมุด", sub: "หน้า-ข้างหอสมุดกลาง", vacant: 38, total: 60, parked: 22, percent: 37, status: "ว่างมาก", statusClass: "green", mapsUrl: "https://maps.app.goo.gl/h1dDdr2qBFExCGMc7", x: -18, y: 12, arch: "library", labelOffsetY: -46 },
@@ -165,6 +225,21 @@
         const isOpen = sheetContent.classList.toggle('open');
         sheetToggleText.textContent = isOpen ? 'ปิด' : 'เปิดดู';
     };
+
+    // Guide Modal Control
+    const guideOverlay = document.getElementById('guide-overlay');
+    const btnGuide = document.getElementById('btn-guide');
+    const guideClose = document.getElementById('guide-close');
+    const guideOkBtn = document.getElementById('guide-ok-btn');
+
+    function openGuide() { guideOverlay.classList.add('active'); }
+    function closeGuide() { guideOverlay.classList.remove('active'); }
+    btnGuide.onclick = openGuide;
+    guideClose.onclick = closeGuide;
+    guideOkBtn.onclick = closeGuide;
+
+    // เปิดไกด์อัตโนมัติเมื่อเข้าใช้งานครั้งแรก
+    setTimeout(openGuide, 400);
 
     const canvas = document.getElementById('map-canvas');
     const ctx = canvas.getContext('2d');
