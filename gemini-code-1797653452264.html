@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ThinkwiseNU - แผนที่จุดจอดรถ 3D ม.นเรศวร</title>
+    
+    <script id="three-js" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script id="orbit-controls" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background-color: #fcf8f2; }
+        #app-container { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
+        #canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        #three-canvas { width: 100%; height: 100%; display: block; }
+        #fallback-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; background-color: #f7f1e5; }
+        #loader { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #fbf7f0; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000; transition: opacity 0.4s ease; }
+        .spinner { width: 50px; height: 50px; border: 4px solid #f2dfcc; border-top: 4px solid #ff7a18; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 15px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { color: #ff6b00; font-weight: 600; font-size: 16px; margin-bottom: 5px; }
+        .loading-sub { color: #887766; font-size: 13px; }
+        header { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 100; pointer-events: none; }
+        .brand-pill { background: rgba(255, 107, 0, 0.95); backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 24px; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 15px rgba(255, 107, 0, 0.2); pointer-events: auto; color: white; max-width: 70%; }
+        .brand-logo { width: 32px; height: 32px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .brand-info h1 { font-size: 13px; font-weight: 600; line-height: 1.2; }
+        .brand-info p { font-size: 10px; opacity: 0.9; }
+        .top-tools { display: flex; gap: 8px; pointer-events: auto; }
+        .tool-btn { width: 40px; height: 40px; background: white; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer; color: #444; font-size: 16px; transition: transform 0.2s, background-color 0.2s; }
+        .tool-btn:active { transform: scale(0.9); background: #f0f0f0; }
+        .filter-container { position: absolute; top: 70px; left: 0; width: 100%; padding: 0 12px; overflow-x: auto; white-space: nowrap; z-index: 100; display: flex; gap: 8px; scrollbar-width: none; pointer-events: auto; }
+        .filter-container::-webkit-scrollbar { display: none; }
+        .chip { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); padding: 8px 14px; border-radius: 20px; border: 1px solid rgba(0,0,0,0.06); font-size: 12px; font-weight: 500; color: #444; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .chip.active { background: #ff6b00; color: white; border-color: #ff6b00; box-shadow: 0 4px 10px rgba(255, 107, 0, 0.25); }
+        .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        .dot.green { background: #00c853; }
+        .dot.yellow { background: #ffb300; }
+        .dot.red { background: #ff3d00; }
+        .info-card { position: absolute; bottom: 75px; left: 16px; right: 16px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-radius: 16px; padding: 14px 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); z-index: 100; display: none; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); border-left: 5px solid #ff6b00; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .card-title { font-size: 15px; font-weight: 600; color: #222; }
+        .card-subtitle { font-size: 11px; color: #777; }
+        .status-badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 12px; display: flex; align-items: center; gap: 4px; }
+        .status-badge.green { background: #e8f5e9; color: #1b5e20; }
+        .status-badge.yellow { background: #fff8e1; color: #b7791f; }
+        .status-badge.red { background: #ffebee; color: #b71c1c; }
+        .card-progress { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+        .progress-bar { height: 100%; transition: width 0.3s; }
+        .progress-bar.green { background: #00c853; }
+        .progress-bar.yellow { background: #ffb300; }
+        .progress-bar.red { background: #ff3d00; }
+        .card-meta { display: flex; justify-content: space-between; font-size: 12px; color: #555; margin-bottom: 12px; }
+        .nav-btn { background: #ff6b00; color: white; border: none; width: 100%; padding: 10px; border-radius: 10px; font-weight: 600; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background 0.2s; text-decoration: none; }
+        .nav-btn:active { background: #e05a00; }
+        .bottom-sheet { position: absolute; bottom: 12px; left: 12px; right: 12px; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); z-index: 100; transition: transform 0.3s ease; }
+        .sheet-toggle { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 500; font-size: 13px; color: #333; }
+        .sheet-toggle .icon-arrow { transition: transform 0.3s; font-size: 12px; }
+        .sheet-content { max-height: 0; overflow-y: auto; transition: max-height 0.3s ease; padding: 0 16px; }
+        .sheet-content.open { max-height: 300px; padding-bottom: 16px; }
+        .sheet-toggle.open .icon-arrow { transform: rotate(180deg); }
+        .parking-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+        .parking-item:last-child { border-bottom: none; }
+        .item-name { font-size: 12.5px; font-weight: 500; color: #333; }
+        .item-sub { font-size: 10px; color: #777; }
+        .item-right { display: flex; align-items: center; gap: 8px; }
+        .item-badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 10px; }
+        .nav-icon-btn { width: 32px; height: 32px; background: #ff6b00; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 14px; }
+        #mode-indicator { position: absolute; bottom: 70px; right: 16px; background: rgba(0,0,0,0.6); color: white; font-size: 9px; padding: 2px 6px; border-radius: 10px; z-index: 99; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <header>
+        <div class="brand-pill">
+            <div class="brand-logo">🐘</div>
+            <div class="brand-info">
+                <h1>ThinkwiseNU 3D</h1>
+                <p>แผนที่จุดจอดรถมอเตอร์ไซค์ ม.นเรศวร</p>
+            </div>
+        </div>
+        <div class="top-tools">
+            <button class="tool-btn" id="btn-reset" title="รีเซ็ตมุมมอง">🔄</button>
+        </div>
+    </header>
+
+    <div class="filter-container" id="chips-container">
+        <div class="chip active" data-id="all">ทั้งหมด</div>
+        <div class="chip" data-id="1"><span class="dot green"></span>สำนักหอสมุด</div>
+        <div class="chip" data-id="2"><span class="dot green"></span>มนุษยศาสตร์</div>
+        <div class="chip" data-id="3"><span class="dot yellow"></span>ตึกปราบไตรจักร</div>
+        <div class="chip" data-id="4"><span class="dot yellow"></span>ศึกษาศาสตร์</div>
+        <div class="chip" data-id="5"><span class="dot yellow"></span>วิศวกรรมศาสตร์</div>
+        <div class="chip" data-id="6"><span class="dot red"></span>วิทยาศาสตร์</div>
+    </div>
+
+    <div id="canvas-container">
+        <canvas id="three-canvas"></canvas>
+        <canvas id="fallback-canvas"></canvas>
+    </div>
+    <div id="mode-indicator">3D โหมด</div>
+
+    <div class="info-card" id="info-card">
+        <div class="card-header">
+            <div>
+                <div class="card-title" id="card-title">สำนักหอสมุด (ห้องสมุด มน.)</div>
+                <div class="card-subtitle" id="card-subtitle">หน้า-ข้างหอสมุดกลาง</div>
+            </div>
+            <div class="status-badge green" id="card-status-badge">🟢 ว่างมาก</div>
+        </div>
+        <div class="card-progress">
+            <div class="progress-bar green" id="card-progress-bar" style="width: 37%"></div>
+        </div>
+        <div class="card-meta">
+            <span id="card-vacant">ว่าง 38 คัน</span>
+            <span id="card-ratio">22/60 (37%)</span>
+        </div>
+        <a href="#" class="nav-btn" id="card-nav-btn" target="_blank">🧭 นำทางด้วย Google Maps</a>
+    </div>
+
+    <div class="bottom-sheet" id="bottom-sheet">
+        <div class="sheet-toggle" id="sheet-toggle">
+            <span>🟢 ▲ ดูจุดจอดทั้งหมด & นำทาง (6 จุด)</span>
+            <span class="icon-arrow">▲</span>
+        </div>
+        <div class="sheet-content" id="sheet-content"></div>
+    </div>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loading-text">กำลังโหลดแผนที่ ม.นเรศวร...</div>
+        <div class="loading-sub" id="loading-sub">เตรียมแผนที่ 3D...</div>
+    </div>
+</div>
+
+<script>
+    const parkingData = [
+        { id: 1, name: "สำนักหอสมุด (ห้องสมุด มน.)", sub: "หน้า-ข้างหอสมุดกลาง", vacant: 38, total: 60, parked: 22, percent: 37, status: "ว่างมาก", statusClass: "green", lat: 16.7438, lng: 100.1948, pos3d: { x: 18, y: 0.5, z: 8 }, color: 0x00c853 },
+        { id: 2, name: "มนุษยศาสตร์", sub: "ข้างตึกมนุษย์", vacant: 28, total: 50, parked: 22, percent: 44, status: "ว่างมาก", statusClass: "green", lat: 16.7429, lng: 100.1924, pos3d: { x: 5, y: 0.5, z: 12 }, color: 0x00c853 },
+        { id: 3, name: "ตึกปราบไตรจักร", sub: "ข้างตึกปราบไตรจักร 1-2", vacant: 25, total: 60, parked: 35, percent: 58, status: "ปานกลาง", statusClass: "yellow", lat: 16.7435, lng: 100.1912, pos3d: { x: -12, y: 0.5, z: 10 }, color: 0xffb300 },
+        { id: 4, name: "ศึกษาศาสตร์", sub: "หน้า-ข้างคณะศึกษาศาสตร์", vacant: 22, total: 50, parked: 28, percent: 56, status: "ปานกลาง", statusClass: "yellow", lat: 16.7458, lng: 100.1904, pos3d: { x: -16, y: 0.5, z: -5 }, color: 0xffb300 },
+        { id: 5, name: "วิศวกรรมศาสตร์", sub: "ตึก EE / ตึก EN", vacant: 14, total: 60, parked: 46, percent: 77, status: "ปานกลาง", statusClass: "yellow", lat: 16.7478, lng: 100.1921, pos3d: { x: -10, y: 0.5, z: -18 }, color: 0xffb300 },
+        { id: 6, name: "วิทยาศาสตร์", sub: "หน้า-ข้างตึกคณะวิทยาศาสตร์", vacant: 8, total: 60, parked: 52, percent: 87, status: "เต็ม / หนาแน่น", statusClass: "red", lat: 16.7469, lng: 100.1956, pos3d: { x: 14, y: 0.5, z: -12 }, color: 0xff3d00 }
+    ];
+
+    function getNavUrl(lat, lng) { return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`; }
+
+    const sheetContent = document.getElementById('sheet-content');
+    parkingData.forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'parking-item';
+        item.onclick = () => selectLocation(p.id);
+        item.innerHTML = `
+            <div>
+                <div class="item-name">${p.name}</div>
+                <div class="item-sub">${p.sub} • ว่าง ${p.vacant} คัน</div>
+            </div>
+            <div class="item-right">
+                <span class="item-badge ${p.statusClass}">${p.vacant} คัน</span>
+                <a href="${getNavUrl(p.lat, p.lng)}" class="nav-icon-btn" target="_blank" onclick="event.stopPropagation();">🧭</a>
+            </div>
+        `;
+        sheetContent.appendChild(item);
+    });
+
+    const sheetToggle = document.getElementById('sheet-toggle');
+    sheetToggle.onclick = () => {
+        sheetToggle.classList.toggle('open');
+        sheetContent.classList.toggle('open');
+    };
+
+    let selectedId = null;
+
+    function selectLocation(id) {
+        selectedId = id;
+        document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.id == id));
+        if (id === 'all') {
+            document.getElementById('info-card').style.display = 'none';
+            resetView();
+        } else {
+            const p = parkingData.find(x => x.id == id);
+            if (p) {
+                document.getElementById('card-title').textContent = p.name;
+                document.getElementById('card-subtitle').textContent = p.sub;
+                document.getElementById('card-status-badge').className = `status-badge ${p.statusClass}`;
+                document.getElementById('card-status-badge').textContent = `● ${p.status} (ว่าง ${p.vacant} คัน)`;
+                document.getElementById('card-vacant').textContent = `ว่าง ${p.vacant} คัน`;
+                document.getElementById('card-ratio').textContent = `${p.parked}/${p.total} (${p.percent}%)`;
+                const pBar = document.getElementById('card-progress-bar');
+                pBar.className = `progress-bar ${p.statusClass}`;
+                pBar.style.width = `${p.percent}%`;
+                document.getElementById('card-nav-btn').href = getNavUrl(p.lat, p.lng);
+                document.getElementById('info-card').style.display = 'block';
+                focus3DLocation(p);
+            }
+        }
+        sheetToggle.classList.remove('open');
+        sheetContent.classList.remove('open');
+    }
+
+    document.querySelectorAll('.chip').forEach(chip => { chip.onclick = () => selectLocation(chip.dataset.id); });
+
+    let useFallback = false;
+    let scene, camera, renderer, controls, markersGroup;
+
+    function initApp() {
+        const hasThree = typeof THREE !== 'undefined';
+        let hasWebGL = false;
+        try {
+            const canvas = document.createElement('canvas');
+            hasWebGL = !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+        } catch(e){}
+
+        if (!hasThree || !hasWebGL) {
+            runFallbackCanvas();
+        } else {
+            try {
+                runThreeJS();
+            } catch(e) {
+                runFallbackCanvas();
+            }
+        }
+    }
+
+    function runThreeJS() {
+        document.getElementById('mode-indicator').textContent = "3D โหมด";
+        const canvas = document.getElementById('three-canvas');
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xfcf8f2);
+        scene.fog = new THREE.FogExp2(0xfcf8f2, 0.015);
+
+        camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 1000);
+        camera.position.set(0, 45, 55);
+
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const cClass = typeof THREE.OrbitControls !== 'undefined' ? THREE.OrbitControls : (typeof OrbitControls !== 'undefined' ? OrbitControls : null);
+        if (cClass) {
+            controls = new cClass(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxPolarAngle = Math.PI / 2.1;
+            controls.minDistance = 15;
+            controls.maxDistance = 120;
+            controls.target.set(0, 0, 0);
+        }
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        const dirLight = new THREE.DirectionalLight(0xfff0e0, 0.8);
+        dirLight.position.set(30, 50, 20);
+        scene.add(dirLight);
+
+        // Ground
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 100), new THREE.MeshStandardMaterial({ color: 0xeedec7, roughness: 0.9 }));
+        ground.rotation.x = -Math.PI / 2;
+        scene.add(ground);
+
+        // Central Lake
+        const lake = new THREE.Mesh(new THREE.CircleGeometry(16, 32), new THREE.MeshStandardMaterial({ color: 0x82b8d9 }));
+        lake.rotation.x = -Math.PI / 2;
+        lake.position.y = 0.02;
+        scene.add(lake);
+
+        // Monument
+        const mon = new THREE.Mesh(new THREE.CylinderGeometry(4, 4.5, 1.5, 16), new THREE.MeshStandardMaterial({ color: 0xd2c0a8 }));
+        mon.position.set(0, 0.75, 0);
+        scene.add(mon);
+
+        // Ring road
+        const ring = new THREE.Mesh(new THREE.RingGeometry(22, 24, 64), new THREE.MeshStandardMaterial({ color: 0xd8cbba }));
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.03;
+        scene.add(ring);
+
+        // Buildings
+        const buildings = [
+            { pos: [-12, 10], size: [6, 4, 12], col: 0xdf8450 },
+            { pos: [18, 8], size: [8, 4, 8], col: 0x7c9bb5 },
+            { pos: [14, -12], size: [7, 5, 9], col: 0xd88840 },
+            { pos: [6, 12], size: [7, 4, 7], col: 0xd87840 },
+            { pos: [-16, -5], size: [6, 4, 9], col: 0xc86838 },
+            { pos: [-10, -18], size: [8, 5, 8], col: 0xd07840 }
+        ];
+
+        buildings.forEach(b => {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(b.size[0], b.size[1], b.size[2]), new THREE.MeshStandardMaterial({ color: b.col }));
+            m.position.set(b.pos[0], b.size[1]/2, b.pos[1]);
+            scene.add(m);
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(b.size[0]+0.4, 0.6, b.size[2]+0.4), new THREE.MeshStandardMaterial({ color: 0x9e4325 }));
+            roof.position.set(b.pos[0], b.size[1]+0.3, b.pos[1]);
+            scene.add(roof);
+        });
+
+        markersGroup = new THREE.Group();
+        scene.add(markersGroup);
+
+        parkingData.forEach(p => {
+            const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.4, 16), new THREE.MeshStandardMaterial({ color: p.color }));
+            pad.position.set(p.pos3d.x, 0.25, p.pos3d.z);
+            markersGroup.add(pad);
+
+            const pin = new THREE.Mesh(new THREE.SphereGeometry(1.0, 16, 16), new THREE.MeshStandardMaterial({ color: p.color, emissive: p.color, emissiveIntensity: 0.3 }));
+            pin.position.set(p.pos3d.x, 3.0, p.pos3d.z);
+            pin.userData = { id: p.id };
+            markersGroup.add(pin);
+        });
+
+        setTimeout(() => {
+            document.getElementById('loader').style.opacity = '0';
+            setTimeout(() => document.getElementById('loader').style.display = 'none', 400);
+        }, 300);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (controls) controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    }
+
+    function focus3DLocation(p) {
+        if (!useFallback && camera && controls) {
+            const targetPos = new THREE.Vector3(p.pos3d.x, 0, p.pos3d.z);
+            const camTarget = new THREE.Vector3(p.pos3d.x, 18, p.pos3d.z + 20);
+            camera.position.lerp(camTarget, 0.4);
+            controls.target.lerp(targetPos, 0.4);
+        } else if (useFallback) {
+            redrawFallback();
+        }
+    }
+
+    function resetView() {
+        if (!useFallback && camera && controls) {
+            camera.position.set(0, 45, 55);
+            controls.target.set(0, 0, 0);
+        } else if (useFallback) {
+            fallbackPan = { x: 0, y: 0 };
+            redrawFallback();
+        }
+    }
+
+    document.getElementById('btn-reset').onclick = () => selectLocation('all');
+
+    let fallbackPan = { x: 0, y: 0 };
+
+    function runFallbackCanvas() {
+        useFallback = true;
+        document.getElementById('three-canvas').style.display = 'none';
+        const canvas = document.getElementById('fallback-canvas');
+        canvas.style.display = 'block';
+        document.getElementById('mode-indicator').textContent = "แผนที่ 2.5D";
+
+        function resizeFallback() {
+            canvas.width = window.innerWidth * window.devicePixelRatio;
+            canvas.height = window.innerHeight * window.devicePixelRatio;
+            redrawFallback();
+        }
+        window.addEventListener('resize', resizeFallback);
+        resizeFallback();
+
+        let isDragging = false;
+        let startPos = { x: 0, y: 0 };
+
+        canvas.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            startPos = { x: e.clientX - fallbackPan.x, y: e.clientY - fallbackPan.y };
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (isDragging) {
+                fallbackPan.x = e.clientX - startPos.x;
+                fallbackPan.y = e.clientY - startPos.y;
+                redrawFallback();
+            }
+        });
+
+        canvas.addEventListener('pointerup', () => isDragging = false);
+
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left - rect.width/2 - fallbackPan.x;
+            const clickY = e.clientY - rect.top - rect.height/2 - fallbackPan.y;
+
+            parkingData.forEach(p => {
+                const isoX = (p.pos3d.x - p.pos3d.z) * 12;
+                const isoY = (p.pos3d.x + p.pos3d.z) * 6;
+                if (Math.hypot(clickX - isoX, clickY - isoY) < 35) {
+                    selectLocation(p.id);
+                }
+            });
+        });
+
+        setTimeout(() => {
+            document.getElementById('loader').style.opacity = '0';
+            setTimeout(() => document.getElementById('loader').style.display = 'none', 400);
+        }, 200);
+    }
+
+    function redrawFallback() {
+        const canvas = document.getElementById('fallback-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.translate(window.innerWidth / 2 + fallbackPan.x, window.innerHeight / 2 + fallbackPan.y);
+
+        ctx.fillStyle = '#eedec7';
+        ctx.beginPath(); ctx.ellipse(0, 0, 220, 150, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#82b8d9';
+        ctx.beginPath(); ctx.ellipse(0, 0, 60, 40, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = '#d8cbba'; ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.ellipse(0, 0, 110, 75, 0, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = '#4a4238'; ctx.beginPath(); ctx.ellipse(0, -10, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#6d5a45'; ctx.font = 'bold 11px Kanit'; ctx.textAlign = 'center'; ctx.fillText("ลานสมเด็จฯ", 0, 12);
+
+        parkingData.forEach(p => {
+            const isoX = (p.pos3d.x - p.pos3d.z) * 12;
+            const isoY = (p.pos3d.x + p.pos3d.z) * 6;
+
+            if (selectedId == p.id) {
+                ctx.fillStyle = 'rgba(255, 107, 0, 0.2)';
+                ctx.beginPath(); ctx.arc(isoX, isoY, 32, 0, Math.PI * 2); ctx.fill();
+            }
+
+            ctx.fillStyle = p.statusClass === 'green' ? '#00c853' : (p.statusClass === 'yellow' ? '#ffb300' : '#ff3d00');
+            ctx.beginPath(); ctx.arc(isoX, isoY, 12, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 9px Kanit'; ctx.fillText("P", isoX, isoY + 3);
+
+            ctx.fillStyle = '#222'; ctx.font = 'bold 11px Kanit'; ctx.fillText(p.name.split(' ')[0], isoX, isoY - 18);
+            ctx.fillStyle = p.statusClass === 'green' ? '#1b5e20' : (p.statusClass === 'yellow' ? '#b7791f' : '#b71c1c');
+            ctx.font = '9px Kanit'; ctx.fillText(`ว่าง ${p.vacant} คัน`, isoX, isoY + 22);
+        });
+
+        ctx.restore();
+    }
+
+    window.onload = initApp;
+</script>
+</body>
+</html>
