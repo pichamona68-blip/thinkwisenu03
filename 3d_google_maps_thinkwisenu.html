@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThinkwiseNU - แผนที่จุดจอดรถ 3D ม.นเรศวร</title>
+  <!-- Google Fonts: Prompt & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFFDF9',
+              100: '#FFFBF5',
+              200: '#FDF3E6',
+              300: '#F9E5CB',
+            },
+            thinkorange: {
+              400: '#FF8C24',
+              500: '#FF6B00',
+              600: '#EA580C',
+              700: '#C2410C',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #F6EFE6;
+      font-family: 'Prompt', 'Inter', sans-serif;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Sleek scrollbars */
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 107, 0, 0.3);
+      border-radius: 999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Projected 2D Minimal Pill Badges (Zero tall bars!) */
+    #pin-overlay-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      overflow: hidden;
+    }
+    .map-pin-wrapper {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+      will-change: transform, left, top;
+    }
+    .map-pin-wrapper:hover {
+      transform: translate(-50%, -108%) scale(1.07);
+      z-index: 30 !important;
+    }
+    .map-pin-wrapper.active {
+      transform: translate(-50%, -114%) scale(1.14);
+      z-index: 40 !important;
+    }
+    .pin-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(8px);
+      border: 2px solid #FF6B00;
+      box-shadow: 0 6px 16px rgba(124, 45, 18, 0.18);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #292524;
+      white-space: nowrap;
+    }
+    .pin-badge.status-green {
+      border-color: #10B981;
+    }
+    .pin-badge.status-yellow {
+      border-color: #F59E0B;
+    }
+    .pin-badge.status-red {
+      border-color: #EF4444;
+    }
+    .pin-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .pin-count-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .pin-stem {
+      width: 2px;
+      height: 7px;
+      margin: 0 auto;
+      background: rgba(41, 37, 36, 0.5);
+      border-radius: 1px;
+    }
+    .gate-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      background: rgba(41, 37, 36, 0.85);
+      color: #FFFBF5;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body class="text-stone-800">
+
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Projected 2D Minimal Pill Badges & Gate Labels -->
+  <div id="pin-overlay-layer"></div>
+
+  <!-- Slim Top Bar + Single-Row Scrollable Filter Pills (Leaves >85% of viewport open!) -->
+  <header id="top-ui-container" class="fixed top-2.5 left-2.5 right-2.5 sm:top-3 sm:left-4 sm:right-4 z-20 pointer-events-none flex flex-col gap-2">
+    <!-- Row 1: Compact ThinkwiseNU Pill Header + Quick Controls -->
+    <div class="flex items-center justify-between gap-2">
+      <!-- Slim Orange Brand Pill -->
+      <div class="pointer-events-auto bg-gradient-to-r from-[#FF6B00] to-[#FF8C24] text-white rounded-full shadow-lg shadow-orange-950/15 pl-1.5 pr-3.5 py-1 flex items-center gap-2 border border-orange-300/40 max-w-[65%] sm:max-w-md">
+        <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm">
+          <svg viewBox="0 0 64 64" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="16" cy="31" rx="7" ry="10" fill="#9CA3AF"/>
+            <ellipse cx="16" cy="31" rx="4" ry="6.5" fill="#F9A8D4" opacity="0.55"/>
+            <ellipse cx="48" cy="31" rx="7" ry="10" fill="#9CA3AF"/>
+            <ellipse cx="48" cy="31" rx="4" ry="6.5" fill="#F9A8D4" opacity="0.55"/>
+            <rect x="21" y="38" width="6" height="13" rx="3" fill="#9CA3AF"/>
+            <rect x="37" y="38" width="6" height="13" rx="3" fill="#9CA3AF"/>
+            <ellipse cx="32" cy="38" rx="12" ry="10" fill="#9CA3AF"/>
+            <circle cx="32" cy="27" r="12.5" fill="#9CA3AF"/>
+            <circle cx="27.5" cy="25.5" r="1.8" fill="#1F2937"/>
+            <circle cx="36.5" cy="25.5" r="1.8" fill="#1F2937"/>
+            <path d="M26 32C24.5 33.5 24.5 35 26 35.5" stroke="#F9FAFB" stroke-width="2" stroke-linecap="round"/>
+            <path d="M38 32C39.5 33.5 39.5 35 38 35.5" stroke="#F9FAFB" stroke-width="2" stroke-linecap="round"/>
+            <path d="M30 29C30 35 30 42 35.5 42C38.2 42 39.5 40 38.5 38.5C37.6 37.2 35.5 37.8 35 39" stroke="#6B7280" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M30 29C30 35 30 42 35.5 42C38.2 42 39.5 40 38.5 38.5C37.6 37.2 35.5 37.8 35 39" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xs sm:text-sm font-bold tracking-tight leading-none truncate">ThinkwiseNU 3D</h1>
+          <p class="text-[10px] text-orange-100 leading-tight truncate mt-0.5">แผนที่จุดจอดรถมอเตอร์ไซค์ 3D ม.นเรศวร</p>
+        </div>
+      </div>
+
+      <!-- Compact Action Buttons (Reset, Toggle Pins, Hide/Show Menu) -->
+      <div class="pointer-events-auto flex items-center gap-1 bg-cream-50/90 backdrop-blur-md border border-orange-200/80 shadow-md rounded-full p-1">
+        <button onclick="resetCameraView()" title="รีเซ็ตมุมกล้อง" class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-orange-50 hover:bg-thinkorange-500 hover:text-white text-orange-900 transition flex items-center gap-1">
+          <span>🔄</span><span class="hidden sm:inline">รีเซ็ต</span>
+        </button>
+        <button id="toggle-pins-btn" onclick="togglePinsVisibility()" class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 transition flex items-center gap-1">
+          <span id="toggle-pins-icon">📍</span>
+          <span id="toggle-pins-text" class="hidden sm:inline">ซ่อนหมุด</span>
+        </button>
+        <button id="toggle-ui-btn" onclick="toggleFilterStrip()" class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-stone-800 text-cream-50 hover:bg-stone-700 transition flex items-center gap-1">
+          <span id="toggle-ui-icon">👁️</span>
+          <span id="toggle-ui-text">ซ่อนแถบเมนู</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 2: Single-Line Horizontally Scrollable Filter Chips (Exact 6 Zones) -->
+    <div id="filter-strip-wrapper" class="pointer-events-auto w-full overflow-x-auto no-scrollbar transition-all duration-200">
+      <div id="filter-pills-container" class="flex items-center gap-1.5 w-max pb-0.5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Compact Floating Selected Parking Detail Card with Google Maps Navigation -->
+  <div id="detail-card" class="hidden fixed bottom-14 left-3 right-3 sm:left-auto sm:right-4 sm:w-80 z-30 bg-white/95 backdrop-blur-md border-2 border-thinkorange-500 rounded-2xl shadow-xl shadow-orange-950/15 p-3.5 transition-all duration-200">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <h2 id="detail-name" class="text-sm font-bold text-stone-800 leading-snug truncate">สำนักหอสมุด (ห้องสมุด มน.)</h2>
+        <p id="detail-sub" class="text-[11px] text-stone-500">หน้า-ข้างหอสมุดกลาง</p>
+      </div>
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <span id="detail-status-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500 text-white">ว่างมาก</span>
+        <button onclick="closeDetailCard()" aria-label="ปิด" class="w-6 h-6 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center text-xs font-bold">✕</button>
+      </div>
+    </div>
+
+    <div class="mt-2.5">
+      <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+        <div id="detail-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 37%"></div>
+      </div>
+      <div class="flex items-center justify-between text-xs mt-1.5">
+        <span class="text-stone-600">ว่าง <strong id="detail-available" class="text-stone-900">38</strong> คัน</span>
+        <span id="detail-ratio" class="text-stone-500 font-medium text-[11px]">22/60 • 37%</span>
+      </div>
+    </div>
+
+    <!-- Google Maps Turn-by-Turn Navigation Button -->
+    <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center gap-2">
+      <a id="detail-gmaps-link" href="https://www.google.com/maps/dir/?api=1&destination=16.7438,100.1948&travelmode=driving" target="_blank" rel="noopener noreferrer"
+        class="flex-1 bg-gradient-to-r from-[#FF6B00] to-[#FF8C24] hover:from-[#EA580C] hover:to-[#FF6B00] text-white font-bold text-xs py-2 px-3 rounded-xl shadow-md shadow-orange-500/25 flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+        <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+        <span>นำทางด้วย Google Maps</span>
+      </a>
+      <button onclick="focusCurrentSelected()" title="ซูมดูใกล้ๆ" class="px-2.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-thinkorange-600 font-semibold text-xs border border-orange-200 transition">
+        🔍
+      </button>
+    </div>
+  </div>
+
+  <!-- Minimized Collapsible Bottom Sheet (Starts collapsed as a slim pill bar so >85% of 3D map is unobstructed) -->
+  <aside id="zone-drawer" class="fixed bottom-2.5 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-md bg-cream-50/95 backdrop-blur-md border border-orange-200/90 rounded-2xl shadow-lg shadow-orange-950/10 flex flex-col transition-all duration-300">
+    <!-- Slim Toggle Pill Bar -->
+    <button onclick="toggleBottomSheet()" class="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-orange-50/60 rounded-2xl transition">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0"></span>
+        <span id="sheet-toggle-label" class="text-xs font-bold text-stone-800 truncate">▲ ดูจุดจอดทั้งหมด &amp; นำทาง (6 จุด)</span>
+      </div>
+      <span id="sheet-toggle-chevron" class="text-[11px] font-bold text-thinkorange-500 flex-shrink-0">เปิดดู</span>
+    </button>
+
+    <!-- Collapsible Zone Cards List + Overall Google Maps Campus Button -->
+    <div id="zone-list-wrapper" class="hidden border-t border-orange-100 max-h-[48vh] overflow-y-auto custom-scroll p-2.5 space-y-2">
+      <a href="https://www.google.com/maps/search/?api=1&query=16.7450,100.1930" target="_blank" rel="noopener noreferrer"
+        class="w-full py-2 px-3 rounded-xl bg-white hover:bg-orange-50 border border-orange-200 text-thinkorange-600 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+        <span>🗺️</span>
+        <span>เปิดแผนที่รวมใน Google Maps (ม.นเรศวร)</span>
+      </a>
+      <div id="zone-list" class="space-y-2">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. EXACT 6 PARKING LOCATIONS WITH REAL NARESUAN UNIVERSITY GPS COORDINATES
+     * ============================================================================
+     */
+    const PARKING_ZONES = [
+      {
+        id: 'library',
+        pillLabel: 'สำนักหอสมุด (ว่าง 38)',
+        name: 'สำนักหอสมุด (ห้องสมุด มน.)',
+        sub: 'หน้า-ข้างหอสมุดกลาง',
+        available: 38,
+        occupied: 22,
+        total: 60,
+        percent: 37,
+        status: 'green',
+        statusText: 'ว่างมาก',
+        gate: 'ประตู 1 / ประตู 2',
+        lat: 16.7438,
+        lng: 100.1948,
+        x: 15, z: 13,
+        buildingType: 'library',
+        buildingColor: 0xFFFBF5,
+        roofColor: 0xFF6B00
+      },
+      {
+        id: 'humanities',
+        pillLabel: 'มนุษยศาสตร์ (ว่าง 28)',
+        name: 'มนุษยศาสตร์',
+        sub: 'ข้างตึกมนุษย์',
+        available: 28,
+        occupied: 22,
+        total: 50,
+        percent: 44,
+        status: 'green',
+        statusText: 'ว่างมาก',
+        gate: 'ประตู 4 / ประตู 5',
+        lat: 16.7429,
+        lng: 100.1924,
+        x: -22, z: 5,
+        buildingType: 'humanities',
+        buildingColor: 0xFFFBF5,
+        roofColor: 0xEA580C
+      },
+      {
+        id: 'praptraichak',
+        pillLabel: 'ตึกปราบไตรจักร (ว่าง 25)',
+        name: 'ตึกปราบไตรจักร',
+        sub: 'ข้างตึกปราบไตรจักร 1-2',
+        available: 25,
+        occupied: 35,
+        total: 60,
+        percent: 58,
+        status: 'yellow',
+        statusText: 'ปานกลาง',
+        gate: 'ประตู 1 / ประตู 4',
+        lat: 16.7435,
+        lng: 100.1912,
+        x: -14, z: 15,
+        buildingType: 'praptraichak',
+        buildingColor: 0xFFFBF5,
+        roofColor: 0xF97316
+      },
+      {
+        id: 'education',
+        pillLabel: 'ศึกษาศาสตร์ (ว่าง 22)',
+        name: 'ศึกษาศาสตร์',
+        sub: 'หน้า-ข้างคณะศึกษาศาสตร์',
+        available: 22,
+        occupied: 28,
+        total: 50,
+        percent: 56,
+        status: 'yellow',
+        statusText: 'ปานกลาง',
+        gate: 'ประตู 4 / ประตู 5',
+        lat: 16.7458,
+        lng: 100.1904,
+        x: -11, z: -7,
+        buildingType: 'education',
+        buildingColor: 0xFFFBF5,
+        roofColor: 0xD97706
+      },
+      {
+        id: 'engineering',
+        pillLabel: 'วิศวกรรมศาสตร์ (ว่าง 14)',
+        name: 'วิศวกรรมศาสตร์',
+        sub: 'ตึก EE / ตึก EN',
+        available: 14,
+        occupied: 46,
+        total: 60,
+        percent: 77,
+        status: 'red',
+        statusText: 'หนาแน่น',
+        gate: 'ประตู 5',
+        lat: 16.7478,
+        lng: 100.1921,
+        x: -24, z: -15,
+        buildingType: 'engineering',
+        buildingColor: 0xFFFBF5,
+        roofColor: 0xF97316
+      },
+      {
+        id: 'science',
+        pillLabel: 'วิทยาศาสตร์ (ว่าง 8)',
+        name: 'วิทยาศาสตร์',
+        sub: 'หน้า-ข้างตึกคณะวิทยาศาสตร์',
+        available: 8,
+        occupied: 52,
+        total: 60,
+        percent: 87,
+        status: 'red',
+        statusText: 'หนาแน่น',
+        gate: 'ประตู 3',
+        lat: 16.7469,
+        lng: 100.1956,
+        x: 17, z: -12,
+        buildingType: 'science',
+        buildingColor: 0xFFFBF5,
+        roofColor: 0xDC2626
+      }
+    ];
+
+    function getGoogleMapsDirUrl(zone) {
+      return `https://www.google.com/maps/dir/?api=1&destination=${zone.lat},${zone.lng}&travelmode=driving`;
+    }
+    ];
+
+    // Real Naresuan University Gates around the perimeter
+    const GATES = [
+      { name: 'ประตู 1 (ทางเข้าหลัก)', x: 0, z: 34 },
+      { name: 'ประตู 2', x: 24, z: 31 },
+      { name: 'ประตู 3', x: 32, z: -6 },
+      { name: 'ประตู 4', x: -34, z: 12 },
+      { name: 'ประตู 5', x: -34, z: -6 },
+      { name: 'ประตู 6', x: 32, z: 14 }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. THREE.JS 3D SCENE & ACCURATE NARESUAN UNIVERSITY MINIATURE MODEL
+     * ============================================================================
+     */
+    let scene, camera, renderer, controls;
+    let buildingMeshes = [];
+    let pinElements = [];
+    let gateElements = [];
+    let showPins = true;
+    let showFilterStrip = true;
+    let isBottomSheetOpen = false;
+    let selectedZoneId = 'all'; // 'all' or one of the 6 zone ids
+
+    // Camera smooth fly-to animation
+    let isCameraAnimating = false;
+    let targetCamPos = new THREE.Vector3();
+    let targetLookAt = new THREE.Vector3();
+
+    const container = document.getElementById('canvas-container');
+    const overlayLayer = document.getElementById('pin-overlay-layer');
+
+    function init3D() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xF6EFE6);
+      scene.fog = new THREE.FogExp2(0xF6EFE6, 0.0045);
+
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 400);
+      camera.position.set(0, 62, 68);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      container.appendChild(renderer.domElement);
+
+      // OrbitControls for full 360° rotation, zoom, and pan
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxPolarAngle = Math.PI / 2.15;
+      controls.minPolarAngle = 0.15;
+      controls.minDistance = 16;
+      controls.maxDistance = 130;
+      controls.target.set(0, 0, 2);
+
+      controls.addEventListener('start', () => {
+        isCameraAnimating = false;
+      });
+
+      setupLighting();
+      buildCampusBaseAndRoads();
+      buildLandmarksAndContextBuildings();
+      buildFeaturedSixBuildings();
+      createProjectedPins();
+
+      window.addEventListener('resize', onWindowResize);
+      renderer.domElement.addEventListener('click', onCanvasClick);
+
+      animate();
+    }
+
+    function setupLighting() {
+      const hemiLight = new THREE.HemisphereLight(0xFFFDF9, 0xE6D3BC, 0.88);
+      hemiLight.position.set(0, 80, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xFFF7ED, 0.88);
+      dirLight.position.set(38, 70, 42);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 10;
+      dirLight.shadow.camera.far = 160;
+      const d = 55;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+
+      const fillLight = new THREE.DirectionalLight(0xFDE68A, 0.25);
+      fillLight.position.set(-45, 35, -35);
+      scene.add(fillLight);
+    }
+
+    function buildCampusBaseAndRoads() {
+      // Naresuan University Campus Diorama Base Polygon (Front = South +Z)
+      const campusShape = new THREE.Shape();
+      campusShape.moveTo(-34, 30);   // Southwest corner
+      campusShape.lineTo(34, 30);    // Southeast corner (Pratu 1 & Pratu 2)
+      campusShape.lineTo(33, -18);   // East side (Pratu 6, Pratu 3)
+      campusShape.lineTo(22, -32);   // Northeast KNECC
+      campusShape.lineTo(-24, -32);  // Northwest Nong O reservoir
+      campusShape.lineTo(-35, -18);  // West side (Pratu 5)
+      campusShape.lineTo(-35, 14);   // West side (Pratu 4)
+      campusShape.closePath();
+
+      const extrudeSettings = {
+        depth: 2.0,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 0.6,
+        bevelThickness: 0.6
+      };
+
+      const baseGeo = new THREE.ExtrudeGeometry(campusShape, extrudeSettings);
+      baseGeo.rotateX(Math.PI / 2);
+      const baseMat = new THREE.MeshStandardMaterial({
+        color: 0xDCE6CC, // Soft sage campus lawn
+        roughness: 0.85
+      });
+      const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+      baseMesh.receiveShadow = true;
+      scene.add(baseMesh);
+
+      // Warm cream plinth rim underneath
+      const rimGeo = new THREE.ExtrudeGeometry(campusShape, { depth: 1.4, bevelEnabled: false });
+      rimGeo.rotateX(Math.PI / 2);
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xE7D5BE, roughness: 0.9 });
+      const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+      rimMesh.position.y = -1.9;
+      scene.add(rimMesh);
+
+      // Thanon Phitsanulok-Nakhon Sawan Highway in front of Pratu 1 & Pratu 2 (South +Z)
+      const highwayMat = new THREE.MeshStandardMaterial({ color: 0x64748B, roughness: 0.85 });
+      const highway = new THREE.Mesh(new THREE.BoxGeometry(82, 0.22, 6.5), highwayMat);
+      highway.position.set(0, 0.05, 38.5);
+      highway.receiveShadow = true;
+      scene.add(highway);
+
+      // Road Helper
+      const mainRoadMat = new THREE.MeshStandardMaterial({ color: 0x78716C, roughness: 0.8 });
+      const innerRoadMat = new THREE.MeshStandardMaterial({ color: 0x94A3B8, roughness: 0.8 });
+
+      function addRoad(x1, z1, x2, z2, width = 1.6, mat = innerRoadMat) {
+        const dx = x2 - x1;
+        const dz = z2 - z1;
+        const len = Math.sqrt(dx * dx + dz * dz);
+        const angle = Math.atan2(dx, dz);
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, 0.15, len), mat);
+        mesh.position.set((x1 + x2) / 2, 0.08, (z1 + z2) / 2);
+        mesh.rotation.y = angle;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+      }
+
+      // Main Spine Road from Pratu 1 Northward to Lan Somdet & Central Loop
+      addRoad(0, 35, 0, 21, 2.4, mainRoadMat);
+      // Inner Campus Loop around Central Park & Ponds
+      addRoad(-18, 19, 18, 19, 1.8, mainRoadMat);
+      addRoad(18, 19, 22, -16, 1.8, mainRoadMat);
+      addRoad(22, -16, -22, -16, 1.8, mainRoadMat);
+      addRoad(-22, -16, -18, 19, 1.8, mainRoadMat);
+
+      // Cross Axis & Gate Connectors
+      addRoad(0, 12, 0, -16, 1.6, innerRoadMat);
+      addRoad(-19, 2, 20, 2, 1.6, innerRoadMat);
+      addRoad(24, 31, 20, 19, 1.6, mainRoadMat);   // Pratu 2
+      addRoad(32, -6, 21, -6, 1.6, mainRoadMat);    // Pratu 3
+      addRoad(-34, 12, -19, 12, 1.6, mainRoadMat);  // Pratu 4
+      addRoad(-34, -6, -21, -6, 1.6, mainRoadMat);  // Pratu 5
+      addRoad(32, 14, 19, 14, 1.6, mainRoadMat);    // Pratu 6
+    }
+
+    function buildLandmarksAndContextBuildings() {
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: 0x7DD3FC,
+        roughness: 0.25,
+        metalness: 0.1
+      });
+
+      // 1. สระหนองอ้อ / สระแก้มลิง (Large Reservoir at Back/North)
+      const nongOShape = new THREE.Shape();
+      nongOShape.moveTo(-14, -29);
+      nongOShape.quadraticCurveTo(0, -31, 12, -28);
+      nongOShape.quadraticCurveTo(14, -21, 3, -20);
+      nongOShape.quadraticCurveTo(-12, -20, -14, -29);
+      const nongOGeo = new THREE.ShapeGeometry(nongOShape);
+      nongOGeo.rotateX(Math.PI / 2);
+      const nongOMesh = new THREE.Mesh(nongOGeo, waterMat);
+      nongOMesh.position.y = 0.12;
+      scene.add(nongOMesh);
+
+      // 2. Central Campus Waterways & Ponds (สระน้ำกลาง ม. & รอบลานสมเด็จฯ)
+      const frontMoat = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 0.14, 24, 1, false, 0, Math.PI), waterMat);
+      frontMoat.rotation.y = Math.PI;
+      frontMoat.position.set(0, 0.1, 21.5);
+      scene.add(frontMoat);
+
+      const westPond = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 0.14, 20), waterMat);
+      westPond.scale.set(0.8, 1, 1.4);
+      westPond.position.set(-8, 0.1, 7);
+      scene.add(westPond);
+
+      const northPond = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 0.14, 20), waterMat);
+      northPond.scale.set(0.8, 1, 1.3);
+      northPond.position.set(0, 0.1, -11);
+      scene.add(northPond);
+
+      // 3. ลานสมเด็จพระนเรศวรมหาราช (Central Monument Plaza near Pratu 1)
+      const plaza = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.5, 0.25, 28), new THREE.MeshStandardMaterial({ color: 0xFDE68A, roughness: 0.7 }));
+      plaza.position.set(0, 0.12, 22);
+      plaza.receiveShadow = true;
+      const pedestal = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.6, 1.5), new THREE.MeshStandardMaterial({ color: 0xFFFBF5 }));
+      pedestal.position.set(0, 0.95, 22);
+      pedestal.castShadow = true;
+      const statue = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.6, 8), new THREE.MeshStandardMaterial({ color: 0xB45309 }));
+      statue.position.set(0, 2.5, 22);
+      statue.castShadow = true;
+      scene.add(plaza, pedestal, statue);
+
+      // 4. Pratu 1 Main Entrance Archway
+      const gateMat = new THREE.MeshStandardMaterial({ color: 0xEA580C, roughness: 0.6 });
+      const gateLeft = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.4, 1.0), gateMat);
+      gateLeft.position.set(-2.2, 1.2, 33.5);
+      const gateRight = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.4, 1.0), gateMat);
+      gateRight.position.set(2.2, 1.2, 33.5);
+      const gateTop = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.7, 1.3), new THREE.MeshStandardMaterial({ color: 0xFFFBF5 }));
+      gateTop.position.set(0, 2.6, 33.5);
+      scene.add(gateLeft, gateRight, gateTop);
+
+      // 5. Soft Cream/Beige Context Campus Buildings (Non-interactive background architecture so the 6 zones pop)
+      const contextWallMat = new THREE.MeshStandardMaterial({ color: 0xEFE5D8, roughness: 0.8 });
+      const contextRoofMat = new THREE.MeshStandardMaterial({ color: 0xD6C3AE, roughness: 0.8 });
+      const contextCoords = [
+        // Hospital (Southeast corner)
+        { x: 26, z: 23, w: 6.5, d: 4.5, h: 2.4 },
+        // KNECC (Northeast corner)
+        { x: 20, z: -24, w: 6.0, d: 4.5, h: 2.0 },
+        // Student Dorms (Northwest)
+        { x: -25, z: -25, w: 3.5, d: 2.2, h: 1.8 },
+        { x: -20, z: -25, w: 3.5, d: 2.2, h: 1.8 },
+        { x: -25, z: -21, w: 3.5, d: 2.2, h: 1.8 },
+        // Central Academic Buildings
+        { x: 6, z: 4, w: 4.5, d: 3.0, h: 2.0 },
+        { x: 6, z: -5, w: 4.5, d: 3.2, h: 2.2 },
+        { x: -26, z: 22, w: 4.5, d: 3.0, h: 1.8 }
+      ];
+
+      contextCoords.forEach(c => {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(c.w, c.h, c.d), contextWallMat);
+        body.position.set(c.x, c.h / 2 + 0.1, c.z);
+        body.castShadow = true;
+        body.receiveShadow = true;
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(c.w + 0.3, 0.3, c.d + 0.3), contextRoofMat);
+        roof.position.set(c.x, c.h + 0.25, c.z);
+        scene.add(body, roof);
+      });
+
+      // 6. Miniature Trees around Campus Parks
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x92400E, roughness: 0.9 });
+      const foliageColors = [0x65A30D, 0x4D7C0F, 0x84CC16, 0x15803D];
+      const foliageMats = foliageColors.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
+
+      const treeCoords = [
+        [-8, 28], [-14, 28], [8, 28], [14, 28],
+        [-28, 16], [-30, 2], [-30, -12],
+        [28, 18], [28, 4], [28, -14],
+        [-4, 15], [4, 15], [-3, -2], [3, -2],
+        [-16, -24], [15, -28], [4, -17], [-6, -17]
+      ];
+
+      treeCoords.forEach(([tx, tz], idx) => {
+        const group = new THREE.Group();
+        const scale = 0.8 + (idx % 3) * 0.2;
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * scale, 0.22 * scale, 0.9 * scale, 6), trunkMat);
+        trunk.position.y = 0.45 * scale;
+        trunk.castShadow = true;
+        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9 * scale, 1), foliageMats[idx % foliageMats.length]);
+        crown.position.y = 1.3 * scale;
+        crown.castShadow = true;
+        group.add(trunk, crown);
+        group.position.set(tx, 0.1, tz);
+        scene.add(group);
+      });
+    }
+
+    /**
+     * Build the EXACT 6 Featured Faculty/Library Buildings with Low-Profile Ground Parking Pads
+     * (ZERO tall colored vertical bars/pillars!)
+     */
+    function buildFeaturedSixBuildings() {
+      PARKING_ZONES.forEach(zone => {
+        const group = new THREE.Group();
+        group.position.set(zone.x, 0.15, zone.z);
+
+        const wallMat = new THREE.MeshStandardMaterial({ color: zone.buildingColor, roughness: 0.6 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: zone.roofColor, roughness: 0.5 });
+
+        // Status color for low-profile ground parking zone pad & ring
+        const statusHex = zone.status === 'green' ? 0x10B981
+          : zone.status === 'yellow' ? 0xF59E0B
+          : zone.status === 'orange' ? 0xF97316
+          : 0xEF4444;
+        const padFillHex = zone.status === 'green' ? 0xD1FAE5
+          : zone.status === 'yellow' ? 0xFEF3C7
+          : zone.status === 'orange' ? 0xFFEDD5
+          : 0xFEE2E2;
+
+        // Flat low-profile ground pad
+        const pad = new THREE.Mesh(
+          new THREE.BoxGeometry(7.2, 0.1, 6.2),
+          new THREE.MeshStandardMaterial({ color: padFillHex, roughness: 0.85 })
+        );
+        pad.position.y = 0.05;
+        pad.receiveShadow = true;
+        group.add(pad);
+
+        // Sleek low-profile glowing perimeter border on the ground
+        const ringGeo = new THREE.RingGeometry(3.6, 4.0, 32);
+        ringGeo.rotateX(-Math.PI / 2);
+        const ringMat = new THREE.MeshBasicMaterial({ color: statusHex, side: THREE.DoubleSide });
+        const groundRing = new THREE.Mesh(ringGeo, ringMat);
+        groundRing.position.y = 0.12;
+        group.add(groundRing);
+
+        // Distinct miniature architecture for each of the 6 locations
+        if (zone.buildingType === 'library') {
+          // สำนักหอสมุด (Central Library stepped modern building)
+          const lower = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.0, 4.2), wallMat);
+          lower.position.y = 1.0;
+          const upper = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.4, 2.8), wallMat);
+          upper.position.y = 2.6;
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.35, 3.1), roofMat);
+          roof.position.y = 3.45;
+          [lower, upper, roof].forEach(m => { m.castShadow = true; m.receiveShadow = true; group.add(m); });
+        } else if (zone.buildingType === 'praptraichak') {
+          // ตึกปราบไตรจักร 1-2 (Iconic U-shaped twin classroom complex)
+          const back = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.5, 1.8), wallMat);
+          back.position.set(0, 1.25, -1.4);
+          const rBack = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.4, 2.1), roofMat);
+          rBack.position.set(0, 2.65, -1.4);
+          const wingL = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.3, 3.0), wallMat);
+          wingL.position.set(-1.95, 1.15, 0.6);
+          const wingR = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.3, 3.0), wallMat);
+          wingR.position.set(1.95, 1.15, 0.6);
+          [back, rBack, wingL, wingR].forEach(m => { m.castShadow = true; m.receiveShadow = true; group.add(m); });
+        } else if (zone.buildingType === 'engineering') {
+          // คณะวิศวกรรมศาสตร์ (ตึก EE / ตึก EN twin wings)
+          const ee = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.3, 1.8), wallMat);
+          ee.position.set(0, 1.15, -1.3);
+          const rEE = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.38, 2.1), roofMat);
+          rEE.position.set(0, 2.45, -1.3);
+          const en = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.1, 1.8), wallMat);
+          en.position.set(0, 1.05, 1.3);
+          const rEN = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.38, 2.1), roofMat);
+          rEN.position.set(0, 2.25, 1.3);
+          [ee, rEE, en, rEN].forEach(m => { m.castShadow = true; m.receiveShadow = true; group.add(m); });
+        } else {
+          // มนุษยศาสตร์ / ศึกษาศาสตร์ / วิทยาศาสตร์ (L-shaped modern faculty complex)
+          const main = new THREE.Mesh(new THREE.BoxGeometry(5.0, 2.4, 2.2), wallMat);
+          main.position.set(0, 1.2, -0.8);
+          const rMain = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.4, 2.5), roofMat);
+          rMain.position.set(0, 2.55, -0.8);
+          const side = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.1, 2.4), wallMat);
+          side.position.set(-1.5, 1.05, 1.1);
+          const rSide = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.35, 2.7), roofMat);
+          rSide.position.set(-1.5, 2.25, 1.1);
+          [main, rMain, side, rSide].forEach(m => { m.castShadow = true; m.receiveShadow = true; group.add(m); });
+        }
+
+        // Mini parked motorcycles beside the building on the pad
+        const bikeMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+        for (let i = -2.2; i <= 2.2; i += 1.1) {
+          const bike = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.38, 0.7), bikeMat);
+          bike.position.set(i, 0.28, 2.4);
+          group.add(bike);
+        }
+
+        // Tag all child meshes for raycasting clicks
+        group.traverse(child => {
+          if (child.isMesh) {
+            child.userData = { zoneId: zone.id };
+            buildingMeshes.push(child);
+          }
+        });
+
+        scene.add(group);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 3. PROJECTED 2D FLOATING PILL BADGES & GATE LABELS (NO VERTICAL BARS)
+     * ============================================================================
+     */
+    function createProjectedPins() {
+      overlayLayer.innerHTML = '';
+      pinElements = [];
+      gateElements = [];
+
+      PARKING_ZONES.forEach(zone => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'map-pin-wrapper';
+        wrapper.dataset.zoneId = zone.id;
+
+        const dotColor = zone.status === 'green' ? '#10B981'
+          : zone.status === 'yellow' ? '#F59E0B'
+          : '#EF4444';
+        const pillBg = zone.status === 'green'
+          ? 'background:#D1FAE5; color:#065F46;'
+          : zone.status === 'yellow'
+          ? 'background:#FEF3C7; color:#92400E;'
+          : 'background:#FEE2E2; color:#991B1B;';
+
+        wrapper.innerHTML = `
+          <div class="pin-badge status-${zone.status}" style="border-color:${dotColor}">
+            <span class="pin-dot" style="background:${dotColor}"></span>
+            <span>${zone.name.split(' ')[0]}</span>
+            <span class="pin-count-pill" style="${pillBg}">ว่าง ${zone.available}</span>
+            <a href="${getGoogleMapsDirUrl(zone)}" target="_blank" rel="noopener noreferrer"
+              onclick="event.stopPropagation()"
+              title="นำทางด้วย Google Maps ไปยัง${zone.name}"
+              class="ml-0.5 w-5 h-5 rounded-full bg-orange-100 hover:bg-thinkorange-500 text-thinkorange-600 hover:text-white flex items-center justify-center transition">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+              </svg>
+            </a>
+          </div>
+          <div class="pin-stem"></div>
+        `;
+
+        wrapper.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectZone(zone.id, true);
+        });
+
+        overlayLayer.appendChild(wrapper);
+        pinElements.push({
+          zone,
+          el: wrapper,
+          pos3D: new THREE.Vector3(zone.x, 3.6, zone.z)
+        });
+      });
+
+      GATES.forEach(gate => {
+        const label = document.createElement('div');
+        label.className = 'gate-label';
+        label.textContent = gate.name;
+        overlayLayer.appendChild(label);
+        gateElements.push({
+          el: label,
+          pos3D: new THREE.Vector3(gate.x, 1.5, gate.z)
+        });
+      });
+    }
+
+    function updateProjectedOverlays() {
+      const widthHalf = window.innerWidth / 2;
+      const heightHalf = window.innerHeight / 2;
+
+      pinElements.forEach(item => {
+        const isSelected = selectedZoneId === item.zone.id;
+        const shouldShow = showPins && (selectedZoneId === 'all' || isSelected);
+
+        if (!shouldShow) {
+          item.el.style.display = 'none';
+          return;
+        }
+
+        const projected = item.pos3D.clone().project(camera);
+        if (projected.z > 1) {
+          item.el.style.display = 'none';
+          return;
+        }
+
+        const x = (projected.x * widthHalf) + widthHalf;
+        const y = -(projected.y * heightHalf) + heightHalf;
+
+        item.el.style.display = 'block';
+        item.el.style.left = `${x}px`;
+        item.el.style.top = `${y}px`;
+        item.el.classList.toggle('active', isSelected);
+      });
+
+      gateElements.forEach(g => {
+        const projected = g.pos3D.clone().project(camera);
+        if (projected.z > 1) {
+          g.el.style.display = 'none';
+          return;
+        }
+        const x = (projected.x * widthHalf) + widthHalf;
+        const y = -(projected.y * heightHalf) + heightHalf;
+        g.el.style.display = 'block';
+        g.el.style.left = `${x}px`;
+        g.el.style.top = `${y}px`;
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 4. UI RENDERING (EXACT PILLS & CARDS FROM SCREENSHOT) + INTERACTIONS
+     * ============================================================================
+     */
+    function renderFilterPills() {
+      const containerEl = document.getElementById('filter-pills-container');
+
+      const allPillActive = selectedZoneId === 'all';
+      let html = `
+        <button onclick="selectAllZones()"
+          class="px-3 py-1 text-[11px] font-semibold rounded-full border shadow-sm transition whitespace-nowrap ${
+            allPillActive
+              ? 'bg-orange-50 text-thinkorange-500 border-thinkorange-500'
+              : 'bg-white/95 text-stone-700 border-stone-200 hover:border-orange-300'
+          }">
+          ทั้งหมด
+        </button>
+      `;
+
+      PARKING_ZONES.forEach(zone => {
+        const isActive = selectedZoneId === zone.id;
+        html += `
+          <button onclick="selectZone('${zone.id}', true)"
+            class="px-3 py-1 text-[11px] font-medium rounded-full border shadow-sm transition whitespace-nowrap ${
+              isActive
+                ? 'bg-thinkorange-500 text-white border-thinkorange-500 font-semibold'
+                : 'bg-white/95 text-stone-700 border-stone-200 hover:border-orange-300 hover:bg-orange-50/80'
+            }">
+            ${zone.pillLabel}
+          </button>
+        `;
+      });
+
+      containerEl.innerHTML = html;
+    }
+
+    function renderZoneCards() {
+      const listEl = document.getElementById('zone-list');
+      const zonesToRender = selectedZoneId === 'all'
+        ? PARKING_ZONES
+        : PARKING_ZONES.filter(z => z.id === selectedZoneId);
+
+      listEl.innerHTML = zonesToRender.map(zone => {
+        const isSelected = selectedZoneId === zone.id;
+
+        const statusBadgeClass = zone.status === 'green'
+          ? 'bg-emerald-500 text-white'
+          : zone.status === 'yellow'
+          ? 'bg-amber-500 text-white'
+          : 'bg-red-500 text-white';
+
+        const barColorClass = zone.status === 'green'
+          ? 'bg-emerald-500'
+          : zone.status === 'yellow'
+          ? 'bg-amber-500'
+          : 'bg-red-500';
+
+        const leftStripeClass = zone.status === 'green'
+          ? 'border-l-emerald-500'
+          : zone.status === 'yellow'
+          ? 'border-l-amber-500'
+          : 'border-l-red-500';
+
+        return `
+          <div onclick="selectZone('${zone.id}', true); toggleBottomSheet(false);"
+            class="cursor-pointer bg-white rounded-xl p-3 border border-l-4 ${leftStripeClass} transition shadow-sm hover:shadow ${
+              isSelected ? 'border-thinkorange-500 ring-1 ring-orange-200' : 'border-stone-100'
+            }">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-xs font-bold text-stone-800 truncate">${zone.name}</h3>
+                <p class="text-[11px] text-stone-500">${zone.sub}</p>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-full flex-shrink-0 ${statusBadgeClass}">
+                ${zone.statusText}
+              </span>
+            </div>
+
+            <div class="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden mt-2">
+              <div class="h-full ${barColorClass} rounded-full" style="width: ${zone.percent}%"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] mt-2">
+              <div class="flex items-center gap-2">
+                <span class="text-stone-600">ว่าง <strong class="text-stone-900 font-bold">${zone.available}</strong> คัน</span>
+                <span class="text-stone-400">•</span>
+                <span class="text-stone-500">${zone.occupied}/${zone.total} (${zone.percent}%)</span>
+              </div>
+              <a href="${getGoogleMapsDirUrl(zone)}" target="_blank" rel="noopener noreferrer"
+                onclick="event.stopPropagation()"
+                class="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-thinkorange-500 text-thinkorange-600 hover:text-white font-bold text-[10.5px] border border-orange-200 transition flex items-center gap-1">
+                <span>🧭</span><span>นำทาง</span>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectAllZones() {
+      selectedZoneId = 'all';
+      document.getElementById('detail-card').classList.add('hidden');
+      renderFilterPills();
+      renderZoneCards();
+      resetCameraView();
+    }
+
+    function selectZone(zoneId, flyCamera = true) {
+      const zone = PARKING_ZONES.find(z => z.id === zoneId);
+      if (!zone) return;
+      selectedZoneId = zone.id;
+
+      // Update Floating Detail Card
+      const card = document.getElementById('detail-card');
+      document.getElementById('detail-name').textContent = zone.name;
+      document.getElementById('detail-sub').textContent = zone.sub;
+      document.getElementById('detail-available').textContent = zone.available;
+      document.getElementById('detail-ratio').textContent = `${zone.occupied}/${zone.total} • ${zone.percent}%`;
+      document.getElementById('detail-gmaps-link').href = getGoogleMapsDirUrl(zone);
+
+      const badge = document.getElementById('detail-status-badge');
+      badge.textContent = zone.statusText;
+      badge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full text-white ' + (
+        zone.status === 'green' ? 'bg-emerald-500' :
+        zone.status === 'yellow' ? 'bg-amber-500' :
+        'bg-red-500'
+      );
+
+      const bar = document.getElementById('detail-progress-bar');
+      bar.style.width = `${zone.percent}%`;
+      bar.className = 'h-full rounded-full transition-all duration-500 ' + (
+        zone.status === 'green' ? 'bg-emerald-500' :
+        zone.status === 'yellow' ? 'bg-amber-500' :
+        'bg-red-500'
+      );
+
+      card.classList.remove('hidden');
+      renderFilterPills();
+      renderZoneCards();
+
+      if (flyCamera) {
+        flyToPoint(zone.x, zone.z, 26);
+      }
+    }
+
+    function closeDetailCard() {
+      selectAllZones();
+    }
+
+    function focusCurrentSelected() {
+      const zone = PARKING_ZONES.find(z => z.id === selectedZoneId);
+      if (zone) {
+        flyToPoint(zone.x, zone.z, 18);
+      }
+    }
+
+    function flyToPoint(x, z, distance = 26) {
+      targetLookAt.set(x, 0.5, z);
+      targetCamPos.set(x + distance * 0.45, distance * 0.85, z + distance * 0.78);
+      isCameraAnimating = true;
+    }
+
+    function resetCameraView() {
+      targetLookAt.set(0, 0, 2);
+      targetCamPos.set(0, 62, 68);
+      isCameraAnimating = true;
+    }
+
+    function togglePinsVisibility() {
+      showPins = !showPins;
+      document.getElementById('toggle-pins-text').textContent = showPins ? 'ซ่อนหมุด' : 'แสดงหมุด';
+      document.getElementById('toggle-pins-icon').textContent = showPins ? '📍' : '🏛️';
+    }
+
+    function toggleFilterStrip() {
+      showFilterStrip = !showFilterStrip;
+      const strip = document.getElementById('filter-strip-wrapper');
+      const drawer = document.getElementById('zone-drawer');
+      strip.classList.toggle('hidden', !showFilterStrip);
+      drawer.classList.toggle('hidden', !showFilterStrip);
+      document.getElementById('toggle-ui-text').textContent = showFilterStrip ? 'ซ่อนแถบเมนู' : 'แสดงรายการโซน';
+      document.getElementById('toggle-ui-icon').textContent = showFilterStrip ? '👁️' : '📋';
+    }
+
+    function toggleBottomSheet(forceState) {
+      isBottomSheetOpen = typeof forceState === 'boolean' ? forceState : !isBottomSheetOpen;
+      const wrapper = document.getElementById('zone-list-wrapper');
+      const label = document.getElementById('sheet-toggle-label');
+      const chevron = document.getElementById('sheet-toggle-chevron');
+      wrapper.classList.toggle('hidden', !isBottomSheetOpen);
+      label.textContent = isBottomSheetOpen
+        ? '▼ ซ่อนรายการจุดจอด & นำทาง (6 จุด)'
+        : '▲ ดูจุดจอดทั้งหมด & นำทาง (6 จุด)';
+      chevron.textContent = isBottomSheetOpen ? 'ซ่อน' : 'เปิดดู';
+    }
+
+    let isMobileDrawerExpanded = false;
+    function toggleMobileDrawer() {
+      const drawer = document.getElementById('zone-drawer');
+      isMobileDrawerExpanded = !isMobileDrawerExpanded;
+      if (isMobileDrawerExpanded) {
+        drawer.classList.remove('max-h-[42vh]');
+        drawer.classList.add('max-h-[75vh]');
+      } else {
+        drawer.classList.remove('max-h-[75vh]');
+        drawer.classList.add('max-h-[42vh]');
+      }
+    }
+
+    // Direct 3D Building Click Detection
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    function onCanvasClick(event) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(buildingMeshes, false);
+      if (intersects.length > 0) {
+        const hitZoneId = intersects[0].object.userData.zoneId;
+        if (hitZoneId) {
+          selectZone(hitZoneId, true);
+        }
+      }
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (isCameraAnimating) {
+        camera.position.lerp(targetCamPos, 0.075);
+        controls.target.lerp(targetLookAt, 0.075);
+        if (camera.position.distanceTo(targetCamPos) < 0.3 && controls.target.distanceTo(targetLookAt) < 0.25) {
+          isCameraAnimating = false;
+        }
+      }
+
+      controls.update();
+      updateProjectedOverlays();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      init3D();
+      renderFilterPills();
+      renderZoneCards();
+    };
+  </script>
+</body>
+</html>
