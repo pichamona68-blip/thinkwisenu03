@@ -54,15 +54,16 @@
     .btn-top.orange { background: var(--primary); }
     .btn-top:hover { opacity: 0.9; }
 
-    .container { max-width: 980px; margin: 20px auto; padding: 0 16px; }
+    .container { max-width: 1040px; margin: 20px auto; padding: 0 16px; }
 
-    /* KPI Cards */
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
-    @media (max-width: 700px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-top: 4px solid var(--primary); }
-    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 1.8rem; font-weight: 800; margin-top: 4px; }
-    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    /* KPI Cards (5 ช่อง) */
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--card); border-radius: 12px; padding: 15px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-top: 4px solid var(--primary); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
 
     /* Charts Grid */
     .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
@@ -77,22 +78,24 @@
     svg.chart { width: 100%; height: 240px; display: block; }
 
     /* Table */
-    table { width: 100%; border-collapse: collapse; min-width: 620px; }
-    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-    th { background: #F9FAFB; color: var(--muted); font-weight: 700; font-size: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    th { background: #F9FAFB; color: var(--muted); font-weight: 700; font-size: 0.78rem; }
     tr:last-child td { border-bottom: none; }
 
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; color: white; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.74rem; font-weight: 700; color: white; }
+    .helmet-pill { display: inline-block; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 3px 8px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; }
     .bar-wrap { display: flex; align-items: center; gap: 8px; }
-    .bar-bg { flex: 1; background: #E5E7EB; height: 8px; border-radius: 4px; overflow: hidden; min-width: 80px; }
+    .bar-bg { flex: 1; background: #E5E7EB; height: 8px; border-radius: 4px; overflow: hidden; min-width: 70px; }
     .bar-fill { height: 100%; border-radius: 4px; transition: width 0.2s; }
 
-    .ctrl { display: flex; align-items: center; gap: 6px; }
+    .ctrl { display: flex; align-items: center; gap: 5px; }
     .btn-sm {
-      width: 28px; height: 28px; border-radius: 6px; border: 1px solid #D1D5DB;
-      background: white; font-weight: 700; font-size: 1rem; cursor: pointer;
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid #D1D5DB;
+      background: white; font-weight: 700; font-size: 0.95rem; cursor: pointer;
     }
     .btn-sm:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .btn-sm.blue:hover { background: #EFF6FF; border-color: #2563EB; color: #2563EB; }
     .note { font-size: 0.8rem; color: var(--muted); margin-top: 10px; line-height: 1.5; }
 
     /* Quick Links */
@@ -122,7 +125,7 @@
   </header>
 
   <div class="container">
-    <!-- KPI -->
+    <!-- KPI 5 ช่อง -->
     <div class="kpi-grid">
       <div class="kpi" style="border-top-color:#3B82F6">
         <div class="kpi-label">ช่องจอดทั้งหมด</div>
@@ -143,6 +146,11 @@
         <div class="kpi-label">ความหนาแน่นเฉลี่ย</div>
         <div class="kpi-val" id="k-pct">0%</div>
         <div class="kpi-sub" id="k-status">-</div>
+      </div>
+      <div class="kpi" style="border-top-color:#2563EB">
+        <div class="kpi-label">🪖 สวมหมวกกันน็อค</div>
+        <div class="kpi-val" style="color:#1D4ED8" id="k-helmet">0 คน</div>
+        <div class="kpi-sub" id="k-helmet-pct">คิดเป็น 0% ของผู้จอด</div>
       </div>
     </div>
 
@@ -175,15 +183,17 @@
             <th>โซน</th>
             <th>จอดอยู่ / ทั้งหมด</th>
             <th>ว่าง</th>
+            <th>🪖 สวมหมวกกันน็อค</th>
             <th>ความหนาแน่น</th>
             <th>สถานะ</th>
-            <th>ปรับจำลอง</th>
+            <th>ปรับรถ</th>
+            <th>ปรับหมวก</th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
       </table>
       <p class="note">
-        * หมายเหตุ: ข้อมูลเดือนตุลาคมและพฤศจิกายน 2569 เป็นข้อมูลจำลองย้อนหลังเพื่อแสดงผลภาพรวม
+        * หมายเหตุ: สามารถกดปุ่ม <strong>+ / -</strong> ในช่องปรับรถและปรับจำนวนผู้สวมหมวกกันน็อคเพื่อจำลองข้อมูลได้ทันที (จำนวนคนใส่หมวกจะไม่เกินจำนวนรถที่จอดอยู่)
       </p>
     </div>
 
@@ -210,31 +220,31 @@
 
     const initialHistory = {
       '2026-12': [
-        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 24 },
-        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 32 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 72 },
-        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
-        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 },
-        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 45 },
-        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 22 }
+        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 24, helmet: 22 },
+        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 32, helmet: 29 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 72, helmet: 66 },
+        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12, helmet: 11 },
+        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38, helmet: 34 },
+        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 45, helmet: 41 },
+        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 22, helmet: 20 }
       ],
       '2026-11': [
-        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 25 },
-        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 35 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 68 },
-        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 22 },
-        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 44 },
-        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 55 },
-        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 31 }
+        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 25, helmet: 22 },
+        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 35, helmet: 31 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 68, helmet: 61 },
+        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 22, helmet: 20 },
+        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 44, helmet: 39 },
+        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 55, helmet: 48 },
+        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 31, helmet: 28 }
       ],
       '2026-10': [
-        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 18 },
-        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 26 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 55 },
-        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 15 },
-        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 30 },
-        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 38 },
-        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 19 }
+        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 18, helmet: 15 },
+        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 26, helmet: 22 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 55, helmet: 47 },
+        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 15, helmet: 13 },
+        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 30, helmet: 26 },
+        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 38, helmet: 33 },
+        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 19, helmet: 17 }
       ]
     };
 
@@ -254,10 +264,18 @@
       render();
     }
 
-    function adjust(id, delta) {
+    function adjustUsed(id, delta) {
       const item = historyData[currentMonth].find(i => i.id === id);
       if (!item) return;
       item.used = Math.max(0, Math.min(item.total, item.used + delta));
+      if (item.helmet > item.used) item.helmet = item.used;
+      render();
+    }
+
+    function adjustHelmet(id, delta) {
+      const item = historyData[currentMonth].find(i => i.id === id);
+      if (!item) return;
+      item.helmet = Math.max(0, Math.min(item.used, item.helmet + delta));
       render();
     }
 
@@ -268,12 +286,13 @@
 
     function exportCSV() {
       const data = historyData[currentMonth];
-      const header = ['เดือน', 'คณะ/อาคาร', 'โซน', 'ทั้งหมด', 'ใช้งานอยู่', 'ว่าง', 'ความหนาแน่น(%)', 'สถานะ'];
+      const header = ['เดือน', 'คณะ/อาคาร', 'โซน', 'ทั้งหมด', 'ใช้งานอยู่', 'ว่าง', 'สวมหมวกกันน็อค(คน)', 'สวมหมวก(%)', 'ความหนาแน่น(%)', 'สถานะ'];
       const rows = data.map(i => {
         const free = i.total - i.used;
         const pct = Math.round((i.used / i.total) * 100);
+        const hPct = i.used > 0 ? Math.round((i.helmet / i.used) * 100) : 0;
         const st = getStatus(free, i.total)[0];
-        return [monthFullLabels[currentMonth], i.faculty, i.zone, i.total, i.used, free, pct, st].join(',');
+        return [monthFullLabels[currentMonth], i.faculty, i.zone, i.total, i.used, free, i.helmet, hPct, pct, st].join(',');
       });
       const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -356,8 +375,10 @@
       const data = historyData[currentMonth];
       const total = data.reduce((s, i) => s + i.total, 0);
       const used = data.reduce((s, i) => s + i.used, 0);
+      const helmet = data.reduce((s, i) => s + i.helmet, 0);
       const free = total - used;
       const pct = Math.round((used / total) * 100);
+      const helmetPct = used > 0 ? Math.round((helmet / used) * 100) : 0;
       const avgSt = getStatus(free, total);
 
       document.getElementById('k-total').textContent = total;
@@ -365,6 +386,9 @@
       document.getElementById('k-free').textContent = free;
       document.getElementById('k-pct').textContent = pct + '%';
       document.getElementById('k-status').innerHTML = `<span style="color:${avgSt[1]};font-weight:700">${avgSt[0]}</span>`;
+      document.getElementById('k-helmet').textContent = `${helmet} คน`;
+      document.getElementById('k-helmet-pct').textContent = `คิดเป็น ${helmetPct}% ของผู้จอด`;
+
       document.getElementById('barTitle').textContent = `กราฟความหนาแน่นรายจุดจอด — ${monthFullLabels[currentMonth]}`;
       document.getElementById('tableTitle').textContent = `สถานะลานจอดรถแยกตามคณะ / อาคาร — ${monthFullLabels[currentMonth]}`;
       document.getElementById('updated-at').textContent = 'แสดงผลเมื่อ: ' + new Date().toLocaleTimeString('th-TH');
@@ -375,12 +399,14 @@
       document.getElementById('tbody').innerHTML = data.map(i => {
         const f = i.total - i.used;
         const p = Math.round((i.used / i.total) * 100);
+        const hPct = i.used > 0 ? Math.round((i.helmet / i.used) * 100) : 0;
         const st = getStatus(f, i.total);
         return `<tr>
           <td><strong>${i.faculty}</strong></td>
           <td>${i.zone}</td>
           <td>${i.used} / ${i.total}</td>
           <td><strong>${f}</strong> คัน</td>
+          <td><span class="helmet-pill">${i.helmet}/${i.used} (${hPct}%)</span></td>
           <td>
             <div class="bar-wrap">
               <div class="bar-bg"><div class="bar-fill" style="width:${p}%;background:${st[1]}"></div></div>
@@ -390,8 +416,14 @@
           <td><span class="badge" style="background:${st[1]}">${st[0]}</span></td>
           <td>
             <div class="ctrl">
-              <button class="btn-sm" onclick="adjust('${i.id}', -1)" title="ลดรถ 1 คัน">-</button>
-              <button class="btn-sm" onclick="adjust('${i.id}', 1)" title="เพิ่มรถ 1 คัน">+</button>
+              <button class="btn-sm" onclick="adjustUsed('${i.id}', -1)" title="ลดรถ 1 คัน">-</button>
+              <button class="btn-sm" onclick="adjustUsed('${i.id}', 1)" title="เพิ่มรถ 1 คัน">+</button>
+            </div>
+          </td>
+          <td>
+            <div class="ctrl">
+              <button class="btn-sm blue" onclick="adjustHelmet('${i.id}', -1)" title="ลดคนใส่หมวก 1 คน">-</button>
+              <button class="btn-sm blue" onclick="adjustHelmet('${i.id}', 1)" title="เพิ่มคนใส่หมวก 1 คน">+</button>
             </div>
           </td>
         </tr>`;
