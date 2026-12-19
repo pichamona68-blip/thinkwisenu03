@@ -52,9 +52,10 @@
       cursor: pointer;
     }
     .btn-top.orange { background: var(--primary); }
+    .btn-top.active { outline: 2px solid #FDE68A; }
     .btn-top:hover { opacity: 0.9; }
 
-    .container { max-width: 1040px; margin: 20px auto; padding: 0 16px; }
+    .container { max-width: 1080px; margin: 20px auto; padding: 0 16px; }
 
     /* KPI Cards (5 ช่อง) */
     .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
@@ -65,34 +66,43 @@
     .kpi-val { font-size: 1.65rem; font-weight: 800; margin-top: 4px; }
     .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
 
+    /* Insights Strip */
+    .insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    @media (max-width: 820px) { .insight-grid { grid-template-columns: 1fr; } }
+    .insight { background: var(--card); border-radius: 12px; padding: 14px 16px; border-left: 4px solid var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+    .insight small { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+    .insight strong { display: block; font-size: 0.96rem; margin-top: 4px; }
+    .insight span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
     /* Charts Grid */
-    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-    @media (max-width: 820px) { .charts-grid { grid-template-columns: 1fr; } }
+    .charts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+    @media (max-width: 1020px) { .charts-grid { grid-template-columns: 1fr; } }
 
     /* Panels */
     .panel { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 20px; overflow-x: auto; }
     .charts-grid .panel { margin-bottom: 0; }
-    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
-    .panel-title { font-size: 1rem; font-weight: 700; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .panel-title { font-size: 0.96rem; font-weight: 700; }
     .chart-box { width: 100%; overflow-x: auto; }
-    svg.chart { width: 100%; height: 240px; display: block; }
+    svg.chart { width: 100%; height: 230px; display: block; }
 
     /* Table */
-    table { width: 100%; border-collapse: collapse; min-width: 760px; }
-    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
-    th { background: #F9FAFB; color: var(--muted); font-weight: 700; font-size: 0.78rem; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td { text-align: left; padding: 11px 9px; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+    th { background: #F9FAFB; color: var(--muted); font-weight: 700; font-size: 0.76rem; }
     tr:last-child td { border-bottom: none; }
 
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.74rem; font-weight: 700; color: white; }
-    .helmet-pill { display: inline-block; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 3px 8px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; }
-    .bar-wrap { display: flex; align-items: center; gap: 8px; }
-    .bar-bg { flex: 1; background: #E5E7EB; height: 8px; border-radius: 4px; overflow: hidden; min-width: 70px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.73rem; font-weight: 700; color: white; }
+    .helmet-pill { display: inline-block; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 3px 8px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; }
+    .nohelmet-pill { display: inline-block; background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; padding: 3px 8px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; }
+    .bar-wrap { display: flex; align-items: center; gap: 6px; }
+    .bar-bg { flex: 1; background: #E5E7EB; height: 8px; border-radius: 4px; overflow: hidden; min-width: 65px; }
     .bar-fill { height: 100%; border-radius: 4px; transition: width 0.2s; }
 
-    .ctrl { display: flex; align-items: center; gap: 5px; }
+    .ctrl { display: flex; align-items: center; gap: 4px; }
     .btn-sm {
-      width: 26px; height: 26px; border-radius: 6px; border: 1px solid #D1D5DB;
-      background: white; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+      width: 25px; height: 25px; border-radius: 6px; border: 1px solid #D1D5DB;
+      background: white; font-weight: 700; font-size: 0.9rem; cursor: pointer;
     }
     .btn-sm:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
     .btn-sm.blue:hover { background: #EFF6FF; border-color: #2563EB; color: #2563EB; }
@@ -119,6 +129,7 @@
         <option value="2026-11">พฤศจิกายน 2569</option>
         <option value="2026-10">ตุลาคม 2569</option>
       </select>
+      <button class="btn-top" id="riskBtn" onclick="toggleRiskFilter()">ดูเฉพาะจุดเสี่ยง</button>
       <button class="btn-top" onclick="exportCSV()">ดาวน์โหลด CSV</button>
       <button class="btn-top orange" onclick="resetCurrentMonth()">รีเซ็ตเดือนนี้</button>
     </div>
@@ -154,19 +165,44 @@
       </div>
     </div>
 
-    <!-- Charts -->
+    <!-- Actionable Insights -->
+    <div class="insight-grid">
+      <div class="insight" style="border-left-color:#EF4444">
+        <small>🚨 จุดหนาแน่นสูงสุด</small>
+        <strong id="ins-dense">-</strong>
+        <span id="ins-dense-sub">-</span>
+      </div>
+      <div class="insight" style="border-left-color:#10B981">
+        <small>🅿️ ทางเลือกสำรองที่ว่างสุด</small>
+        <strong id="ins-free">-</strong>
+        <span id="ins-free-sub">-</span>
+      </div>
+      <div class="insight" style="border-left-color:#2563EB">
+        <small>🪖 จุดที่ควรรณรงค์สวมหมวกเพิ่ม</small>
+        <strong id="ins-helmet">-</strong>
+        <span id="ins-helmet-sub">-</span>
+      </div>
+    </div>
+
+    <!-- Charts 3 กราฟ -->
     <div class="charts-grid">
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">กราฟแนวโน้มความหนาแน่นรวม 3 เดือน (%)</div>
+          <div class="panel-title">แนวโน้มความหนาแน่น 3 เดือน</div>
         </div>
         <div class="chart-box" id="lineChart"></div>
       </div>
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title" id="barTitle">กราฟความหนาแน่นรายจุดจอด</div>
+          <div class="panel-title" id="barTitle">ความหนาแน่นรายจุดจอด</div>
         </div>
         <div class="chart-box" id="barChart"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">สัดส่วนสวมหมวก (เป้า 85%)</div>
+        </div>
+        <div class="chart-box" id="helmetChart"></div>
       </div>
     </div>
 
@@ -183,7 +219,8 @@
             <th>โซน</th>
             <th>จอดอยู่ / ทั้งหมด</th>
             <th>ว่าง</th>
-            <th>🪖 สวมหมวกกันน็อค</th>
+            <th>🪖 สวมหมวก</th>
+            <th>ไม่สวม</th>
             <th>ความหนาแน่น</th>
             <th>สถานะ</th>
             <th>ปรับรถ</th>
@@ -193,7 +230,7 @@
         <tbody id="tbody"></tbody>
       </table>
       <p class="note">
-        * หมายเหตุ: สามารถกดปุ่ม <strong>+ / -</strong> ในช่องปรับรถและปรับจำนวนผู้สวมหมวกกันน็อคเพื่อจำลองข้อมูลได้ทันที (จำนวนคนใส่หมวกจะไม่เกินจำนวนรถที่จอดอยู่)
+        * หมายเหตุ: ปุ่ม <strong>ดูเฉพาะจุดเสี่ยง</strong> จะกรองเฉพาะจุดที่หนาแน่น (ว่าง &lt; 15%) หรืออัตราการสวมหมวกต่ำกว่า 85% เพื่อให้แอดมินลงพื้นที่ได้ตรงจุด
       </p>
     </div>
 
@@ -220,36 +257,37 @@
 
     const initialHistory = {
       '2026-12': [
-        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 24, helmet: 22 },
-        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 32, helmet: 29 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 72, helmet: 66 },
+        { id: 'eng-ee', short: 'EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 24, helmet: 22 },
+        { id: 'eng-en', short: 'EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 32, helmet: 29 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 72, helmet: 60 },
         { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12, helmet: 11 },
-        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38, helmet: 34 },
+        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38, helmet: 31 },
         { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 45, helmet: 41 },
         { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 22, helmet: 20 }
       ],
       '2026-11': [
-        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 25, helmet: 22 },
-        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 35, helmet: 31 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 68, helmet: 61 },
-        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 22, helmet: 20 },
-        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 44, helmet: 39 },
-        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 55, helmet: 48 },
-        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 31, helmet: 28 }
+        { id: 'eng-ee', short: 'EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 25, helmet: 22 },
+        { id: 'eng-en', short: 'EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 35, helmet: 30 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 68, helmet: 58 },
+        { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 22, helmet: 19 },
+        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 44, helmet: 37 },
+        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 55, helmet: 46 },
+        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 31, helmet: 27 }
       ],
       '2026-10': [
-        { id: 'eng-ee', short: 'วิศวะ EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 18, helmet: 15 },
-        { id: 'eng-en', short: 'วิศวะ EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 26, helmet: 22 },
-        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 55, helmet: 47 },
+        { id: 'eng-ee', short: 'EE', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า EE', total: 30, used: 18, helmet: 15 },
+        { id: 'eng-en', short: 'EN', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก EN', total: 40, used: 26, helmet: 21 },
+        { id: 'sci', short: 'วิทย์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 55, helmet: 45 },
         { id: 'hum', short: 'มนุษย์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 15, helmet: 13 },
-        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 30, helmet: 26 },
-        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 38, helmet: 33 },
-        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 19, helmet: 17 }
+        { id: 'edu', short: 'ศึกษา', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 30, helmet: 25 },
+        { id: 'ptj', short: 'ปราบไตรฯ', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 38, helmet: 32 },
+        { id: 'lib', short: 'หอสมุด', faculty: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 19, helmet: 16 }
       ]
     };
 
     let historyData = JSON.parse(JSON.stringify(initialHistory));
     let currentMonth = '2026-12';
+    let riskOnly = false;
 
     function getStatus(free, total) {
       const r = free / total;
@@ -261,6 +299,14 @@
     function changeMonth(m) {
       currentMonth = m;
       document.getElementById('monthSelect').value = m;
+      render();
+    }
+
+    function toggleRiskFilter() {
+      riskOnly = !riskOnly;
+      const btn = document.getElementById('riskBtn');
+      btn.classList.toggle('active', riskOnly);
+      btn.textContent = riskOnly ? 'แสดงทั้งหมด' : 'ดูเฉพาะจุดเสี่ยง';
       render();
     }
 
@@ -286,13 +332,14 @@
 
     function exportCSV() {
       const data = historyData[currentMonth];
-      const header = ['เดือน', 'คณะ/อาคาร', 'โซน', 'ทั้งหมด', 'ใช้งานอยู่', 'ว่าง', 'สวมหมวกกันน็อค(คน)', 'สวมหมวก(%)', 'ความหนาแน่น(%)', 'สถานะ'];
+      const header = ['เดือน', 'คณะ/อาคาร', 'โซน', 'ทั้งหมด', 'ใช้งานอยู่', 'ว่าง', 'สวมหมวก(คน)', 'ไม่สวมหมวก(คน)', 'สวมหมวก(%)', 'ความหนาแน่น(%)', 'สถานะ'];
       const rows = data.map(i => {
         const free = i.total - i.used;
+        const noHelmet = Math.max(0, i.used - i.helmet);
         const pct = Math.round((i.used / i.total) * 100);
         const hPct = i.used > 0 ? Math.round((i.helmet / i.used) * 100) : 0;
         const st = getStatus(free, i.total)[0];
-        return [monthFullLabels[currentMonth], i.faculty, i.zone, i.total, i.used, free, i.helmet, hPct, pct, st].join(',');
+        return [monthFullLabels[currentMonth], i.faculty, i.zone, i.total, i.used, free, i.helmet, noHelmet, hPct, pct, st].join(',');
       });
       const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -305,7 +352,7 @@
     }
 
     function renderLineChart() {
-      const w = 440, h = 230, padL = 42, padR = 24, padT = 24, padB = 38;
+      const w = 340, h = 220, padL = 38, padR = 18, padT = 24, padB = 34;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
 
@@ -319,19 +366,19 @@
         return { m, pct, x, y };
       });
 
-      const gridLines = [0, 25, 50, 75, 100].map(v => {
+      const gridLines = [0, 50, 100].map(v => {
         const y = padT + (1 - v / 100) * plotH;
         return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#E5E7EB" stroke-dasharray="4 4"/>
-                <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6B7280">${v}%</text>`;
+                <text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#6B7280">${v}%</text>`;
       }).join('');
 
       const poly = points.map(p => `${p.x},${p.y}`).join(' ');
       const dots = points.map(p => {
         const active = p.m === currentMonth;
         return `<g style="cursor:pointer" onclick="changeMonth('${p.m}')">
-          <circle cx="${p.x}" cy="${p.y}" r="${active ? 7 : 5}" fill="${active ? '#FF6B00' : '#1F2937'}" stroke="#FFFFFF" stroke-width="2"/>
-          <text x="${p.x}" y="${p.y - 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${active ? '#FF6B00' : '#1F2937'}">${p.pct}%</text>
-          <text x="${p.x}" y="${h - 12}" text-anchor="middle" font-size="11" font-weight="${active ? '700' : '500'}" fill="${active ? '#FF6B00' : '#374151'}">${monthLabels[p.m]}</text>
+          <circle cx="${p.x}" cy="${p.y}" r="${active ? 6 : 4.5}" fill="${active ? '#FF6B00' : '#1F2937'}" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${active ? '#FF6B00' : '#1F2937'}">${p.pct}%</text>
+          <text x="${p.x}" y="${h - 10}" text-anchor="middle" font-size="10.5" font-weight="${active ? '700' : '500'}" fill="${active ? '#FF6B00' : '#374151'}">${monthLabels[p.m]}</text>
         </g>`;
       }).join('');
 
@@ -344,11 +391,11 @@
     }
 
     function renderBarChart(data) {
-      const w = 440, h = 230, padL = 20, padR = 20, padT = 24, padB = 42;
+      const w = 340, h = 220, padL = 12, padR = 12, padT = 24, padB = 34;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
       const slotW = plotW / data.length;
-      const barW = Math.min(32, slotW * 0.65);
+      const barW = Math.min(28, slotW * 0.65);
 
       const bars = data.map((i, idx) => {
         const free = i.total - i.used;
@@ -358,15 +405,44 @@
         const x = padL + idx * slotW + (slotW - barW) / 2;
         const y = padT + (plotH - barH);
         return `
-          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="5" fill="${st[1]}"/>
-          <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#1F2937">${pct}%</text>
-          <text x="${x + barW / 2}" y="${h - 14}" text-anchor="middle" font-size="9" font-weight="600" fill="#374151">${i.short}</text>
+          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="4" fill="${st[1]}"/>
+          <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1F2937">${pct}%</text>
+          <text x="${x + barW / 2}" y="${h - 12}" text-anchor="middle" font-size="9" font-weight="600" fill="#374151">${i.short}</text>
         `;
       }).join('');
 
       document.getElementById('barChart').innerHTML = `
         <svg class="chart" viewBox="0 0 ${w} ${h}">
           <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#D1D5DB"/>
+          ${bars}
+        </svg>`;
+    }
+
+    function renderHelmetChart(data) {
+      const w = 340, h = 220, padL = 12, padR = 12, padT = 24, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const slotW = plotW / data.length;
+      const barW = Math.min(28, slotW * 0.65);
+      const targetY = padT + (1 - 0.85) * plotH;
+
+      const bars = data.map((i, idx) => {
+        const hPct = i.used > 0 ? Math.round((i.helmet / i.used) * 100) : 0;
+        const color = hPct >= 85 ? '#2563EB' : '#F59E0B';
+        const barH = (hPct / 100) * plotH;
+        const x = padL + idx * slotW + (slotW - barW) / 2;
+        const y = padT + (plotH - barH);
+        return `
+          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="4" fill="${color}"/>
+          <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1F2937">${hPct}%</text>
+          <text x="${x + barW / 2}" y="${h - 12}" text-anchor="middle" font-size="9" font-weight="600" fill="#374151">${i.short}</text>
+        `;
+      }).join('');
+
+      document.getElementById('helmetChart').innerHTML = `
+        <svg class="chart" viewBox="0 0 ${w} ${h}">
+          <line x1="${padL}" y1="${targetY}" x2="${w - padR}" y2="${targetY}" stroke="#EF4444" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <text x="${w - padR}" y="${targetY - 4}" text-anchor="end" font-size="9" font-weight="700" fill="#EF4444">เป้า 85%</text>
           ${bars}
         </svg>`;
     }
@@ -389,15 +465,40 @@
       document.getElementById('k-helmet').textContent = `${helmet} คน`;
       document.getElementById('k-helmet-pct').textContent = `คิดเป็น ${helmetPct}% ของผู้จอด`;
 
-      document.getElementById('barTitle').textContent = `กราฟความหนาแน่นรายจุดจอด — ${monthFullLabels[currentMonth]}`;
+      // Insights
+      const densest = [...data].sort((a, b) => (b.used / b.total) - (a.used / a.total))[0];
+      const freest = [...data].sort((a, b) => (b.total - b.used) - (a.total - a.used))[0];
+      const lowestHelmet = [...data].sort((a, b) => (a.helmet / Math.max(1, a.used)) - (b.helmet / Math.max(1, b.used)))[0];
+
+      document.getElementById('ins-dense').textContent = densest.faculty;
+      document.getElementById('ins-dense-sub').textContent = `หนาแน่น ${Math.round((densest.used / densest.total) * 100)}% (ว่าง ${densest.total - densest.used} คัน)`;
+
+      document.getElementById('ins-free').textContent = freest.faculty;
+      document.getElementById('ins-free-sub').textContent = `ว่าง ${freest.total - freest.used} จาก ${freest.total} คัน`;
+
+      const lhPct = lowestHelmet.used > 0 ? Math.round((lowestHelmet.helmet / lowestHelmet.used) * 100) : 0;
+      document.getElementById('ins-helmet').textContent = lowestHelmet.faculty;
+      document.getElementById('ins-helmet-sub').textContent = `สวมหมวก ${lhPct}% (ไม่สวม ${Math.max(0, lowestHelmet.used - lowestHelmet.helmet)} คน)`;
+
+      document.getElementById('barTitle').textContent = `ความหนาแน่นรายจุดจอด — ${monthFullLabels[currentMonth]}`;
       document.getElementById('tableTitle').textContent = `สถานะลานจอดรถแยกตามคณะ / อาคาร — ${monthFullLabels[currentMonth]}`;
       document.getElementById('updated-at').textContent = 'แสดงผลเมื่อ: ' + new Date().toLocaleTimeString('th-TH');
 
       renderLineChart();
       renderBarChart(data);
+      renderHelmetChart(data);
 
-      document.getElementById('tbody').innerHTML = data.map(i => {
+      const rowsData = riskOnly
+        ? data.filter(i => {
+            const f = i.total - i.used;
+            const hPct = i.used > 0 ? (i.helmet / i.used) : 1;
+            return (f / i.total) < 0.15 || hPct < 0.85;
+          })
+        : data;
+
+      document.getElementById('tbody').innerHTML = rowsData.length ? rowsData.map(i => {
         const f = i.total - i.used;
+        const noHelmet = Math.max(0, i.used - i.helmet);
         const p = Math.round((i.used / i.total) * 100);
         const hPct = i.used > 0 ? Math.round((i.helmet / i.used) * 100) : 0;
         const st = getStatus(f, i.total);
@@ -407,6 +508,7 @@
           <td>${i.used} / ${i.total}</td>
           <td><strong>${f}</strong> คัน</td>
           <td><span class="helmet-pill">${i.helmet}/${i.used} (${hPct}%)</span></td>
+          <td><span class="nohelmet-pill">${noHelmet} คน</span></td>
           <td>
             <div class="bar-wrap">
               <div class="bar-bg"><div class="bar-fill" style="width:${p}%;background:${st[1]}"></div></div>
@@ -427,7 +529,7 @@
             </div>
           </td>
         </tr>`;
-      }).join('');
+      }).join('') : `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px">ไม่พบจุดเสี่ยงตามเกณฑ์ในเดือนนี้</td></tr>`;
     }
 
     render();
