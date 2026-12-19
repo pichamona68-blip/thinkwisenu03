@@ -3,43 +3,147 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ThinkwiseNU - แผนที่ความหนาแน่น</title>
+  <title>ThinkwiseNU - แผนที่ 3D จุดจอดรถ ม.นเรศวร</title>
   <style>
     :root { --primary: #FF6B00; --light: #FFF8F3; --bg: #FFFBF7; --card: #FFFFFF; --text: #1F2937; --muted: #6B7280; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
-    header { background: linear-gradient(135deg, var(--primary), #FF8533); color: white; padding: 20px 16px; border-radius: 0 0 24px 24px; box-shadow: 0 4px 12px rgba(255, 107, 0, 0.15); }
-    .header-content { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
-    .mascot-box { width: 56px; height: 56px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0; font-size: 32px; }
-    .header-text h1 { font-size: 1.4rem; font-weight: 800; }
-    .header-text p { font-size: 0.85rem; opacity: 0.9; margin-top: 2px; }
+    header { background: linear-gradient(135deg, var(--primary), #FF8533); color: white; padding: 18px 16px; border-radius: 0 0 24px 24px; box-shadow: 0 4px 12px rgba(255, 107, 0, 0.15); }
+    .header-content { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .mascot-box { width: 52px; height: 52px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); flex-shrink: 0; font-size: 30px; }
+    .header-text h1 { font-size: 1.3rem; font-weight: 800; }
+    .header-text p { font-size: 0.82rem; opacity: 0.92; margin-top: 2px; }
 
-    .container { max-width: 680px; margin: 16px auto; padding: 0 16px; }
+    .container { max-width: 760px; margin: 14px auto; padding: 0 14px; }
 
     /* กล่องแถบคณะแบบย่อ/ขยายได้ */
-    .filter-box { background: var(--card); border: 1.5px solid #FFE2CC; border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(255, 107, 0, 0.04); }
+    .filter-box { background: var(--card); border: 1.5px solid #FFE2CC; border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(255, 107, 0, 0.04); }
     .filter-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
-    .filter-current { font-size: 0.88rem; color: var(--muted); }
-    .filter-current strong { color: var(--primary); font-size: 0.95rem; }
-    .toggle-btn { background: var(--light); border: 1px solid #FED7AA; color: var(--primary); padding: 6px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #FFE2CC; }
+    .filter-current { font-size: 0.86rem; color: var(--muted); }
+    .filter-current strong { color: var(--primary); font-size: 0.94rem; }
+    .toggle-btn { background: var(--light); border: 1px solid #FED7AA; color: var(--primary); padding: 6px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .filters { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #FFE2CC; }
     .filters.collapsed { display: none; }
 
-    .btn { background: white; border: 1.5px solid #D1D5DB; padding: 7px 13px; border-radius: 20px; font-size: 0.83rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    .btn { background: white; border: 1.5px solid #D1D5DB; padding: 6px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
     .btn.active { background: var(--light); border-color: var(--primary); color: var(--primary); }
 
-    .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); border: 1px solid #FFE2CC; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+    /* เวทีแผนที่ 3D */
+    .map-card { background: var(--card); border-radius: 18px; padding: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border: 1px solid #FFE2CC; }
+    .map-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+    .map-hint { font-size: 0.78rem; color: var(--muted); }
+    .reset-view { background: #F3F4F6; border: none; padding: 5px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 600; color: var(--text); cursor: pointer; }
+    .reset-view:hover { background: var(--light); color: var(--primary); }
 
-    .zone { border-radius: 12px; padding: 20px 14px; text-align: center; color: white; font-weight: 700; transition: 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-    .zone small { display: block; font-weight: 400; margin-top: 6px; font-size: 0.82rem; opacity: 0.95; }
-    .zone-name { font-size: 0.95rem; }
-    .zone-sub { font-size: 0.72rem; font-weight: 400; opacity: 0.85; margin-top: 2px; }
+    .viewport {
+      width: 100%;
+      height: 360px;
+      background: radial-gradient(circle at center, #FFF9F4 0%, #F5EFEA 100%);
+      border-radius: 14px;
+      border: 1px solid #F1E4D8;
+      overflow: hidden;
+      position: relative;
+      perspective: 950px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .viewport:active { cursor: grabbing; }
 
-    .legend { display: flex; justify-content: center; gap: 14px; font-size: 0.82rem; color: var(--muted); border-top: 1px solid #F1F3F5; padding-top: 12px; margin-top: 10px; flex-wrap: wrap; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    .scene {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out;
+    }
+
+    .ground {
+      position: absolute;
+      width: 460px;
+      height: 320px;
+      left: 50%;
+      top: 50%;
+      margin-left: -230px;
+      margin-top: -160px;
+      background: #FFFDFB;
+      border: 3px solid #FFD8BC;
+      border-radius: 26px;
+      box-shadow: 0 22px 35px rgba(180, 95, 30, 0.14);
+      transform-style: preserve-3d;
+    }
+
+    /* พี่ช้างขี่มอไซค์ตรงกลางแผนที่ */
+    .mascot-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) translateZ(24px);
+      background: #FFF3EB;
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      padding: 6px 12px;
+      text-align: center;
+      box-shadow: 0 8px 16px rgba(255, 107, 0, 0.18);
+      pointer-events: none;
+    }
+    .mascot-center span { font-size: 1.5rem; display: block; line-height: 1.1; }
+    .mascot-center small { font-size: 0.68rem; font-weight: 800; color: var(--primary); }
+
+    /* อาคาร / จุดจอด 3D ทั้ง 6 จุด */
+    .spot-3d {
+      position: absolute;
+      width: 112px;
+      padding: 9px 8px;
+      border-radius: 14px;
+      background: white;
+      border: 2px solid #E5E7EB;
+      text-align: center;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transform: translateZ(18px);
+      box-shadow: 0 10px 18px rgba(0,0,0,0.08);
+      transition: 0.2s;
+    }
+    .spot-3d:hover { transform: translateZ(28px) scale(1.04); }
+    .spot-3d.selected {
+      border-color: var(--primary);
+      background: #FFF8F3;
+      transform: translateZ(34px) scale(1.07);
+      box-shadow: 0 14px 24px rgba(255, 107, 0, 0.28);
+    }
+    .spot-3d.dimmed { opacity: 0.42; }
+    .spot-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    .spot-title { font-size: 0.78rem; font-weight: 800; color: var(--text); display: block; }
+    .spot-free { font-size: 0.72rem; color: var(--muted); margin-top: 2px; display: block; }
+
+    /* การ์ดรายละเอียด + นำทาง Google Maps ด้านล่างแผนที่ */
+    .detail-panel {
+      margin-top: 12px;
+      background: var(--light);
+      border: 1.5px solid #FED7AA;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .detail-info strong { font-size: 0.98rem; color: var(--text); display: block; }
+    .detail-info span { font-size: 0.82rem; color: var(--muted); display: block; margin-top: 2px; }
+    .nav-btn {
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .nav-btn:hover { opacity: 0.92; }
   </style>
 </head>
 <body>
@@ -47,79 +151,154 @@
     <div class="header-content">
       <div class="mascot-box">🐘</div>
       <div class="header-text">
-        <h1>3. แผนที่แสดงความหนาแน่น</h1>
-        <p>ภาพรวมจุดจอดรถแบ่งตามสีความหนาแน่น</p>
+        <h1>3. แผนที่ 3D จุดจอดรถ ม.นเรศวร</h1>
+        <p>ลากเพื่อหมุนมุมมอง 3D · แตะอาคารเพื่อดูที่ว่างและนำทาง</p>
       </div>
     </div>
   </header>
 
   <div class="container">
+    <!-- แถบคณะแบบย่อ/ขยายได้ -->
     <div class="filter-box">
       <div class="filter-top" onclick="toggleFilters()">
-        <div class="filter-current">โซนที่แสดง: <strong id="currentLabel">ทั้งหมด (7 จุด)</strong></div>
-        <button type="button" class="toggle-btn" id="toggleBtn">เลือกโซน ▾</button>
+        <div class="filter-current">จุดจอดที่เลือก: <strong id="currentLabel">ทั้งหมด (6 จุดหลัก)</strong></div>
+        <button type="button" class="toggle-btn" id="toggleBtn">เลือกคณะ ▾</button>
       </div>
       <div class="filters collapsed" id="filters"></div>
     </div>
 
-    <div class="card">
-      <div class="grid" id="grid"></div>
-      <div class="legend">
-        <span><i class="dot" style="background:#10B981"></i>ว่างมาก (>40%)</span>
-        <span><i class="dot" style="background:#F59E0B"></i>ปานกลาง (15-40%)</span>
-        <span><i class="dot" style="background:#EF4444"></i>หนาแน่น (<15%)</span>
+    <div class="map-card">
+      <div class="map-toolbar">
+        <span class="map-hint">👆 ลากนิ้วหรือเมาส์บนแผนที่เพื่อหมุนดูมุม 3D</span>
+        <button type="button" class="reset-view" onclick="resetRotation()">รีเซ็ตมุมมอง</button>
       </div>
+
+      <div class="viewport" id="viewport">
+        <div class="scene" id="scene">
+          <div class="ground" id="ground">
+            <div class="mascot-center">
+              <span>🐘🛵</span>
+              <small>ThinkwiseNU</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-panel" id="detailPanel"></div>
     </div>
   </div>
 
   <script>
-    const data = [
-      { id: 'eng-ee', label: 'วิศวะ (ตึก EE)', faculty: 'วิศวกรรมศาสตร์ (ตึก EE)', zone: 'ข้างตึกไฟฟ้า', total: 30, used: 24 },
-      { id: 'eng-en', label: 'วิศวะ (ตึก EN)', faculty: 'วิศวกรรมศาสตร์ (ตึก EN)', zone: 'ลานจอดหลัก', total: 40, used: 32 },
-      { id: 'sci', label: 'วิทยาศาสตร์', faculty: 'วิทยาศาสตร์', zone: 'ตึก SC', total: 80, used: 72 },
-      { id: 'hum', label: 'มนุษยศาสตร์', faculty: 'มนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12 },
-      { id: 'edu', label: 'ศึกษาศาสตร์', faculty: 'ศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38 },
-      { id: 'ptj', label: 'ตึกปราบไตรจักร', faculty: 'ตึกปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 45 },
-      { id: 'lib', label: 'สำนักหอสมุด', faculty: 'สำนักหอสมุด', zone: 'ห้องสมุด มน.', total: 60, used: 22 }
+    const spots = [
+      { id: 'lib', label: 'สำนักหอสมุด', name: 'สำนักหอสมุด (ห้องสมุด มน.)', zone: 'หน้า-ข้างหอสมุดกลาง', total: 60, used: 22, x: 35, y: 26, mapUrl: 'https://www.google.com/maps/search/?api=1&query=สำนักหอสมุด+มหาวิทยาลัยนเรศวร' },
+      { id: 'hum', label: 'มนุษยศาสตร์', name: 'คณะมนุษยศาสตร์', zone: 'ข้างตึกมนุษย์', total: 40, used: 12, x: 174, y: 18, mapUrl: 'https://www.google.com/maps/search/?api=1&query=คณะมนุษยศาสตร์+มหาวิทยาลัยนเรศวร' },
+      { id: 'ptj', label: 'ตึกปราบไตรจักร', name: 'อาคารปราบไตรจักร', zone: 'ลานจอดปราบไตรจักร', total: 70, used: 45, x: 312, y: 26, mapUrl: 'https://www.google.com/maps/search/?api=1&query=อาคารปราบไตรจักร+มหาวิทยาลัยนเรศวร' },
+      { id: 'edu', label: 'ศึกษาศาสตร์', name: 'คณะศึกษาศาสตร์', zone: 'หน้าคณะศึกษาฯ', total: 60, used: 38, x: 35, y: 215, mapUrl: 'https://www.google.com/maps/search/?api=1&query=คณะศึกษาศาสตร์+มหาวิทยาลัยนเรศวร' },
+      { id: 'eng', label: 'วิศวกรรมศาสตร์', name: 'คณะวิศวกรรมศาสตร์ (EE / EN)', zone: 'ตึก EE และตึก EN', total: 70, used: 56, x: 174, y: 224, mapUrl: 'https://www.google.com/maps/search/?api=1&query=คณะวิศวกรรมศาสตร์+มหาวิทยาลัยนเรศวร' },
+      { id: 'sci', label: 'วิทยาศาสตร์', name: 'คณะวิทยาศาสตร์', zone: 'ตึก SC1-SC2', total: 80, used: 72, x: 312, y: 215, mapUrl: 'https://www.google.com/maps/search/?api=1&query=คณะวิทยาศาสตร์+มหาวิทยาลัยนเรศวร' }
     ];
 
     let isExpanded = false;
     let activeId = 'all';
+    let rotX = 48;
+    let rotZ = -18;
+
+    function getStatus(free, total) {
+      const r = free / total;
+      if (r > 0.4) return ['ว่างมาก', '#10B981'];
+      if (r >= 0.15) return ['ปานกลาง', '#F59E0B'];
+      return ['หนาแน่น', '#EF4444'];
+    }
 
     function toggleFilters(forceState) {
       isExpanded = typeof forceState === 'boolean' ? forceState : !isExpanded;
       document.getElementById('filters').classList.toggle('collapsed', !isExpanded);
-      document.getElementById('toggleBtn').textContent = isExpanded ? 'ซ่อน ▴' : 'เลือกโซน ▾';
+      document.getElementById('toggleBtn').textContent = isExpanded ? 'ซ่อน ▴' : 'เลือกคณะ ▾';
     }
 
-    function pickZone(id) {
+    function pickSpot(id) {
       activeId = id;
       render();
       toggleFilters(false);
     }
 
+    function applyTransform() {
+      document.getElementById('scene').style.transform = `rotateX(${rotX}deg) rotateZ(${rotZ}deg)`;
+    }
+
+    function resetRotation() {
+      rotX = 48;
+      rotZ = -18;
+      applyTransform();
+    }
+
+    // ระบบลากหมุน 3D
+    const viewport = document.getElementById('viewport');
+    let dragging = false, startX = 0, startY = 0;
+
+    viewport.addEventListener('pointerdown', e => {
+      if (e.target.closest('.spot-3d')) return;
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      startX = e.clientX;
+      startY = e.clientY;
+      rotZ += dx * 0.35;
+      rotX = Math.max(15, Math.min(72, rotX - dy * 0.35));
+      applyTransform();
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
     function render() {
+      // ปุ่มตัวกรองแบบย่อ/ขยาย
       const buttons = [
-        `<button class="btn ${activeId === 'all' ? 'active' : ''}" onclick="pickZone('all')">ทั้งหมด (7 จุด)</button>`,
-        ...data.map(i => `<button class="btn ${activeId === i.id ? 'active' : ''}" onclick="pickZone('${i.id}')">${i.label}</button>`)
+        `<button class="btn ${activeId === 'all' ? 'active' : ''}" onclick="pickSpot('all')">ทั้งหมด (6 จุด)</button>`,
+        ...spots.map(s => `<button class="btn ${activeId === s.id ? 'active' : ''}" onclick="pickSpot('${s.id}')">${s.label}</button>`)
       ];
       document.getElementById('filters').innerHTML = buttons.join('');
 
-      const activeItem = data.find(i => i.id === activeId);
-      document.getElementById('currentLabel').textContent = activeItem ? activeItem.faculty : 'ทั้งหมด (7 จุด)';
+      const activeItem = spots.find(s => s.id === activeId);
+      document.getElementById('currentLabel').textContent = activeItem ? activeItem.name : 'ทั้งหมด (6 จุดหลัก)';
 
-      const list = activeId === 'all' ? data : data.filter(i => i.id === activeId);
-      document.getElementById('grid').innerHTML = list.map(i => {
-        const free = i.total - i.used, r = free / i.total;
-        const bg = r > 0.4 ? '#10B981' : r >= 0.15 ? '#F59E0B' : '#EF4444';
-        return `<div class="zone" style="background:${bg}">
-          <div class="zone-name">${i.faculty}</div>
-          <div class="zone-sub">${i.zone}</div>
-          <small>ว่าง <strong>${free}</strong> / ${i.total} คัน</small>
+      // วาดอาคาร 3D บนพื้นแผนที่
+      const ground = document.getElementById('ground');
+      const cardsHtml = spots.map(s => {
+        const free = s.total - s.used;
+        const st = getStatus(free, s.total);
+        const isSelected = activeId === s.id;
+        const isDimmed = activeId !== 'all' && !isSelected;
+        return `<div class="spot-3d ${isSelected ? 'selected' : ''} ${isDimmed ? 'dimmed' : ''}"
+          style="left:${s.x}px; top:${s.y}px; border-bottom: 4px solid ${st[1]}"
+          onclick="pickSpot('${s.id}')">
+          <span class="spot-title"><i class="spot-dot" style="background:${st[1]}"></i>${s.label}</span>
+          <span class="spot-free">ว่าง <strong>${free}</strong>/${s.total} (${st[0]})</span>
         </div>`;
       }).join('');
+
+      ground.innerHTML = `<div class="mascot-center"><span>🐘🛵</span><small>ThinkwiseNU</small></div>` + cardsHtml;
+
+      // แถบรายละเอียดด้านล่าง
+      const target = activeItem || spots[0];
+      const tFree = target.total - target.used;
+      const tSt = getStatus(tFree, target.total);
+      document.getElementById('detailPanel').innerHTML = activeItem
+        ? `<div class="detail-info">
+            <strong>${activeItem.name} · <span style="color:${tSt[1]}">${tSt[0]}</span></strong>
+            <span>โซน: ${activeItem.zone} | ว่าง <strong>${tFree}</strong> จาก ${activeItem.total} คัน</span>
+          </div>
+          <a class="nav-btn" href="${activeItem.mapUrl}" target="_blank">📍 นำทาง Google Maps</a>`
+        : `<div class="detail-info">
+            <strong>แตะอาคารบนแผนที่ 3D หรือกด "เลือกคณะ ▾" ด้านบน</strong>
+            <span>เพื่อดูจำนวนที่จอดว่างและเปิดนำทางไปยังจุดจอดนั้น</span>
+          </div>`;
     }
 
+    applyTransform();
     render();
   </script>
 </body>
