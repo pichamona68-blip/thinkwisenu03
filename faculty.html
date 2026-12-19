@@ -32,11 +32,12 @@
     .btn { background: white; border: 1.5px solid #D1D5DB; padding: 7px 13px; border-radius: 20px; font-size: 0.83rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
     .btn.active { background: var(--light); border-color: var(--primary); color: var(--primary); }
 
-    .sub-title { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin: 4px 0 10px; }
+    .sub-title { font-size: 0.9rem; font-weight: 700; color: var(--muted); margin: 4px 0 10px; display: flex; justify-content: space-between; align-items: center; }
 
     .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border-left: 6px solid var(--primary); border-top: 1px solid #F1F3F5; border-right: 1px solid #F1F3F5; border-bottom: 1px solid #F1F3F5; transition: transform 0.15s, box-shadow 0.15s; }
     .card.clickable { cursor: pointer; }
     .card.clickable:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(255, 107, 0, 0.1); border-color: #FED7AA; }
+    .card.expanded-card { background: #FFFDFB; border-color: #FED7AA; box-shadow: 0 4px 12px rgba(255, 107, 0, 0.08); }
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
     .area-title { font-weight: 700; font-size: 0.95rem; }
     .area-zone { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
@@ -60,7 +61,7 @@
       <div class="mascot-box">🐘</div>
       <div class="header-text">
         <h1>ค้นหาที่จอดรถตามคณะ</h1>
-        <p>แตะที่คณะเพื่อดูรายละเอียดและพื้นที่จอดใกล้เคียง</p>
+        <p>แตะที่คณะเพื่อดูพื้นที่ใกล้เคียง และแตะซ้ำเพื่อย่อกลับ</p>
       </div>
     </div>
   </header>
@@ -70,7 +71,7 @@
       <div class="filter-top" onclick="toggleFilters()">
         <div class="filter-current">กำลังดู: <strong id="currentLabel">ทั้งหมด (6 จุด)</strong></div>
         <div class="filter-actions">
-          <button type="button" class="back-btn" id="backBtn" onclick="event.stopPropagation(); pickFaculty('all');">← ดูทุกคณะ</button>
+          <button type="button" class="back-btn" id="backBtn" onclick="event.stopPropagation(); show('all');">← ดูทุกคณะ</button>
           <button type="button" class="toggle-btn" id="toggleBtn">เลือกคณะ ▾</button>
         </div>
       </div>
@@ -168,6 +169,7 @@
     ];
 
     let isExpanded = false;
+    let currentId = 'all';
 
     function toggleFilters(forceState) {
       isExpanded = typeof forceState === 'boolean' ? forceState : !isExpanded;
@@ -194,10 +196,10 @@
     function renderFilters(activeId) {
       const sortedFaculties = [...data].sort(sortByFreeDesc);
       const buttons = [
-        `<button class="btn ${activeId === 'all' ? 'active' : ''}" onclick="pickFaculty('all')">ทั้งหมด</button>`,
+        `<button class="btn ${activeId === 'all' ? 'active' : ''}" onclick="toggleFaculty('all')">ทั้งหมด</button>`,
         ...sortedFaculties.map(i => {
           const free = i.total - i.used;
-          return `<button class="btn ${activeId === i.id ? 'active' : ''}" onclick="pickFaculty('${i.id}')">${i.label} (ว่าง ${free})</button>`;
+          return `<button class="btn ${activeId === i.id ? 'active' : ''}" onclick="toggleFaculty('${i.id}')">${i.label} (ว่าง ${free})</button>`;
         })
       ];
       document.getElementById('filters').innerHTML = buttons.join('');
@@ -207,18 +209,23 @@
       document.getElementById('backBtn').classList.toggle('show', activeId !== 'all');
     }
 
-    function pickFaculty(id) {
-      show(id);
+    // จิ้มซ้ำที่คณะเดิม = สลับกลับไปแสดงทั้งหมด
+    function toggleFaculty(id) {
+      const nextId = (id !== 'all' && currentId === id) ? 'all' : id;
+      show(nextId);
       toggleFilters(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderCard(title, zone, total, used, clickId = null) {
+    function renderCard(title, zone, total, used, toggleId = null, isSelectedCard = false) {
       const free = total - used;
       const pct = Math.round((used / total) * 100);
       const st = getStatus(free, total);
-      const clickAttr = clickId ? `onclick="pickFaculty('${clickId}')"` : '';
-      const cls = clickId ? 'card clickable' : 'card';
+      const clickAttr = toggleId ? `onclick="toggleFaculty('${toggleId}')"` : '';
+      const cls = `card${toggleId ? ' clickable' : ''}${isSelectedCard ? ' expanded-card' : ''}`;
+      const hintText = isSelectedCard
+        ? '<span class="tap-hint">‹ ย่อกลับทั้งหมด</span>'
+        : (toggleId ? '<span class="tap-hint">ดูพื้นที่ใกล้เคียง ›</span>' : `<span>${pct}%</span>`);
+
       return `<div class="${cls}" style="border-left-color:${st[1]}" ${clickAttr}>
         <div class="card-header">
           <div>
@@ -230,12 +237,13 @@
         <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${st[1]}"></div></div>
         <div class="card-footer">
           <span>ว่าง <strong>${free}</strong> คัน (${used}/${total})</span>
-          ${clickId ? '<span class="tap-hint">ดูพื้นที่ใกล้เคียง ›</span>' : `<span>${pct}%</span>`}
+          ${hintText}
         </div>
       </div>`;
     }
 
     function show(id) {
+      currentId = id;
       renderFilters(id);
 
       const listEl = document.getElementById('list');
@@ -243,7 +251,7 @@
 
       if (id === 'all') {
         const sortedAll = [...data].sort(sortByFreeDesc);
-        listEl.innerHTML = sortedAll.map(i => renderCard(i.faculty, i.zone, i.total, i.used, i.id)).join('');
+        listEl.innerHTML = sortedAll.map(i => renderCard(i.faculty, i.zone, i.total, i.used, i.id, false)).join('');
         nearbyEl.innerHTML = '';
         return;
       }
@@ -254,10 +262,13 @@
       let html = '';
       if (selected.spots && selected.spots.length > 0) {
         const sortedSpots = [...selected.spots].sort(sortByFreeDesc);
-        html += `<div class="sub-title">จุดจอดใน${selected.faculty} (${sortedSpots.length} แห่ง)</div>`;
-        html += sortedSpots.map(s => renderCard(s.name, s.zone, s.total, s.used)).join('');
+        html += `<div class="sub-title">
+          <span>จุดจอดใน${selected.faculty} (${sortedSpots.length} แห่ง)</span>
+          <span class="tap-hint" style="cursor:pointer" onclick="show('all')">‹ ย่อกลับทั้งหมด</span>
+        </div>`;
+        html += sortedSpots.map(s => renderCard(s.name, s.zone, s.total, s.used, selected.id, true)).join('');
       } else {
-        html += renderCard(selected.faculty, selected.zone, selected.total, selected.used);
+        html += renderCard(selected.faculty, selected.zone, selected.total, selected.used, selected.id, true);
       }
       listEl.innerHTML = html;
 
@@ -267,7 +278,7 @@
         const nFree = n.total - n.used;
         const nPct = Math.round((n.used / n.total) * 100);
         const nSt = getStatus(nFree, n.total);
-        return `<div class="nearby-card" style="border-left-color:${nSt[1]}" onclick="pickFaculty('${n.id}')">
+        return `<div class="nearby-card" style="border-left-color:${nSt[1]}" onclick="show('${n.id}')">
           <div class="card-header">
             <div>
               <div class="area-title">${n.faculty}<span class="dist-tag">${item.dist}</span></div>
